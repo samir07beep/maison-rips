@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -35,6 +36,7 @@ model Product {
   name       String
   category   String
   condition  String
+  rarity     String     @default("COMMUN")
   priceCents Int
   costCents  Int
   stock      Int        @default(0)
@@ -47,18 +49,18 @@ model Product {
 }
 
 model Pack {
-  id        String     @id @default(cuid())
-  slug      String     @unique
-  name      String
-  tier      String
-  tagline   String
-  priceCents Int
-  artKey    String
-  rtp       Float      @default(0.6)
-  rarityWeights String @default("{}")
-  active    Boolean    @default(true)
-  items     PackItem[]
-  orders    Order[]
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  name          String
+  tier          String
+  tagline       String
+  priceCents    Int
+  artKey        String
+  rtp           Float      @default(0.6)
+  rarityWeights String     @default("{}")
+  active        Boolean    @default(true)
+  items         PackItem[]
+  orders        Order[]
 }
 
 model PackItem {
@@ -68,6 +70,7 @@ model PackItem {
   weight    Float
   pack      Pack    @relation(fields: [packId], references: [id], onDelete: Cascade)
   product   Product @relation(fields: [productId], references: [id])
+
   @@unique([packId, productId])
 }
 

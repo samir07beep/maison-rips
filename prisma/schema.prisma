@@ -36,6 +36,7 @@ model Product {
   name       String
   category   String
   condition  String
+  rarity     String     @default("COMMUN")
   priceCents Int
   costCents  Int
   stock      Int        @default(0)
@@ -48,16 +49,18 @@ model Product {
 }
 
 model Pack {
-  id         String     @id @default(cuid())
-  slug       String     @unique
-  name       String
-  tier       String
-  tagline    String
-  priceCents Int
-  artKey     String
-  active     Boolean    @default(true)
-  items      PackItem[]
-  orders     Order[]
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  name          String
+  tier          String
+  tagline       String
+  priceCents    Int
+  artKey        String
+  rtp           Float      @default(0.6)
+  rarityWeights String     @default("{}")
+  active        Boolean    @default(true)
+  items         PackItem[]
+  orders        Order[]
 }
 
 model PackItem {
