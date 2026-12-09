@@ -93,7 +93,10 @@ export async function claimAction(formData: FormData) {
   const order = await prisma.order.findUnique({ where: { id: orderId }, include: { pack: true } });
   if (!order || order.userId !== user.id || !order.productId) redirect("/collection");
 
-  const product = await prisma.product.findUnique({ where: { id: order.productId } });
+  const product = await prisma.product.findUnique({
+  where: { id: order.productId },
+  include: { brand: true },
+});
   if (!product) redirect("/collection");
 
   const item = await prisma.item.findFirst({
