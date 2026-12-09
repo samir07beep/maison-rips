@@ -1,198 +1,278 @@
 #!/usr/bin/env bash
 set -uo pipefail
-[ -f package.json ] || { echo "✗ Lance depuis la racine du projet."; exit 1; }
+ROOT="$(pwd)"
+for T in "." "maison-rips"; do
+  [ -f "$ROOT/$T/package.json" ] || continue
+  ( cd "$ROOT/$T"
+    echo "── $(pwd)"
+    w() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
 
-B=".fix-backup-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$B"
-for f in lib/pricing.ts prisma/seed-core.ts app/actions.ts components/PackCard.tsx \
-         app/page.tsx app/admin/page.tsx app/admin/layout.tsx app/admin/catalogue/page.tsx app/admin/utilisateurs/page.tsx; do
-  [ -f "$f" ] && { mkdir -p "$B/$(dirname "$f")"; cp "$f" "$B/$f"; }
-done
-echo "→ Sauvegarde : $B"
-w() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
-
-# ═══════════ 1. ÉCONOMIE RESSERRÉE ═══════════
-w lib/pricing.ts <<'F_EOF'
-export const MIN_PRICE_CENTS = 500;
-export const DEFAULT_RTP = 0.4;
-
-export const RARITY_ORDER = ["COMMUN", "PEU_COMMUN", "RARE", "EPIQUE", "LEGENDAIRE", "MYTHIQUE"] as const;
-
-export const RARITY_LABEL: Record<string, string> = {
-  COMMUN: "Commun", PEU_COMMUN: "Peu commun", RARE: "Rare",
-  EPIQUE: "Épique", LEGENDAIRE: "Légendaire", MYTHIQUE: "Mythique",
-};
-
-export const RARITY_CLASS: Record<string, string> = {
-  COMMUN: "border-white/20 text-white/45",
-  PEU_COMMUN: "border-emerald-400/40 text-emerald-300",
-  RARE: "border-sky-400/45 text-sky-300",
-  EPIQUE: "border-violet-400/50 text-violet-300",
-  LEGENDAIRE: "border-gold/60 text-gold2",
-  MYTHIQUE: "border-rose-400/60 text-rose-300",
-};
-
-export function rarityFor(eur: number) {
-  if (eur >= 12000) return "MYTHIQUE";
-  if (eur >= 6000) return "LEGENDAIRE";
-  if (eur >= 2500) return "EPIQUE";
-  if (eur >= 900) return "RARE";
-  if (eur >= 300) return "PEU_COMMUN";
-  return "COMMUN";
-}
-
-function roundPrice(cents: number) {
-  if (cents < 10000) return Math.round(cents / 500) * 500;
-  return Math.round(cents / 1000) * 1000;
-}
-
-export function priceFromEv(evCents: number, rtp: number) {
-  const r = rtp > 0 && rtp < 1 ? rtp : DEFAULT_RTP;
-  return Math.max(MIN_PRICE_CENTS, roundPrice(evCents / r));
-}
-
-export function marginPct(priceCents: number, evCents: number) {
-  return priceCents > 0 ? (1 - evCents / priceCents) * 100 : 0;
-}
-
-export function effectiveWeights(rows: { rarity: string }[], weightsJson: string) {
-  let cfg: Record<string, number> = {};
-  try { cfg = JSON.parse(weightsJson); } catch {}
-  const counts = new Map<string, number>();
-  for (const r of rows) counts.set(r.rarity, (counts.get(r.rarity) ?? 0) + 1);
-  return rows.map((r) => {
-    const share = cfg[r.rarity];
-    const n = counts.get(r.rarity) ?? 1;
-    return share && share > 0 ? share / n : 0;
-  });
-}
-F_EOF
-
-python3 - <<'PY'
-import pathlib, re
-p = pathlib.Path("prisma/seed-core.ts"); t = p.read_text()
-
-# RTP bas
-for old, new in [
-  ("rtp:0.68", "rtp:0.45"), ("rtp:0.64", "rtp:0.42"), ("rtp:0.60", "rtp:0.38"),
-  ("rtp:0.55", "rtp:0.34"), ("rtp:0.50", "rtp:0.30"),
-]:
-    t = t.replace(old, new)
-
-# poids resserrés : hautes raretés beaucoup plus rares
-old_block = re.search(r"const RARITY_WEIGHT[^{]*\{.*?\n\};", t, re.S)
-if old_block:
-    t = t[:old_block.start()] + '''const RARITY_WEIGHT: Record<string, Record<string, number>> = {
-  essentiel: { COMMUN: 100, PEU_COMMUN: 12, RARE: 2, EPIQUE: 0.3, LEGENDAIRE: 0.03, MYTHIQUE: 0.004 },
-  signature: { COMMUN: 45, PEU_COMMUN: 55, RARE: 8, EPIQUE: 1.2, LEGENDAIRE: 0.12, MYTHIQUE: 0.01 },
-  icone: { COMMUN: 10, PEU_COMMUN: 40, RARE: 30, EPIQUE: 4, LEGENDAIRE: 0.5, MYTHIQUE: 0.04 },
-  elite: { COMMUN: 0, PEU_COMMUN: 15, RARE: 40, EPIQUE: 18, LEGENDAIRE: 2.5, MYTHIQUE: 0.2 },
-  royale: { COMMUN: 0, PEU_COMMUN: 0, RARE: 25, EPIQUE: 45, LEGENDAIRE: 12, MYTHIQUE: 1.2 },
-};''' + t[old_block.end():]
-    p.write_text(t); print("  ✓ seed : RTP 30-45 %, hautes raretés rares")
+    python3 - <<'PY'
+import pathlib
+p = pathlib.Path("app/actions.ts"); t = p.read_text()
+need = []
+if "importProductsAction" not in t: need.append("import")
+if "toggleMembershipAction" not in t: need.append("memb")
+if "deleteProductAction" not in t: need.append("delp")
+if "deleteUserAction" not in t: need.append("delu")
+if not need:
+    print("  = actions présentes")
 else:
-    print("  · RARITY_WEIGHT introuvable")
+    t = t.rstrip() + '''
+
+export async function importProductsAction(formData: FormData) {
+  await logAdmin("import", "catalogue");
+  const raw = String(formData.get("rows") || "");
+  const { rarityFor } = await import("@/lib/pricing");
+  let n = 0;
+  for (const line of raw.split("\\n")) {
+    const c = line.split("|").map((x) => x.trim());
+    if (c.length < 5 || !c[0] || !c[1] || !c[2]) continue;
+    const [slug, name, brand, category, eur, stock] = c;
+    const price = Number(eur);
+    if (!Number.isFinite(price) || price <= 0) continue;
+    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
+    await prisma.product.upsert({
+      where: { slug },
+      update: { name, category: category || "Accessoires", priceCents: Math.round(price * 100), stock: Math.max(0, Math.floor(Number(stock) || 0)) },
+      create: {
+        slug, name, category: category || "Accessoires", condition: "Neuf", rarity: rarityFor(price),
+        priceCents: Math.round(price * 100), costCents: Math.round(price * 100 * 0.62),
+        stock: Math.max(0, Math.floor(Number(stock) || 0)), imageKeys: "[]", brandId: b.id,
+      },
+    });
+    n++;
+  }
+  revalidatePath("/admin/catalogue");
+  redirect(`/admin/catalogue?import=${n}`);
+}
+
+export async function toggleMembershipAction(formData: FormData) {
+  await logAdmin("affectation", String(formData.get("productId")));
+  const productId = String(formData.get("productId"));
+  const packIds = formData.getAll("packIds").map(String);
+  const packs = await prisma.pack.findMany({ select: { id: true } });
+  for (const p of packs) {
+    const inIt = packIds.includes(p.id);
+    const exists = await prisma.packItem.findUnique({ where: { packId_productId: { packId: p.id, productId } } });
+    if (inIt && !exists) await prisma.packItem.create({ data: { packId: p.id, productId, weight: 1 } });
+    else if (!inIt && exists) await prisma.packItem.delete({ where: { id: exists.id } });
+  }
+  revalidatePath("/admin/catalogue");
+}
+
+export async function deleteProductAction(formData: FormData) {
+  await logAdmin("pièce supprimée", String(formData.get("productId")));
+  const id = String(formData.get("productId"));
+  await prisma.$transaction([
+    prisma.packItem.deleteMany({ where: { productId: id } }),
+    prisma.listing.deleteMany({ where: { productId: id } }),
+    prisma.item.updateMany({ where: { productId: id }, data: { status: "SOLD" } }),
+    prisma.product.delete({ where: { id } }),
+  ]);
+  revalidatePath("/admin/catalogue");
+}
+
+export async function deleteUserAction(formData: FormData) {
+  const admin = await logAdmin("compte supprimé", String(formData.get("userId")));
+  const id = String(formData.get("userId"));
+  if (id === admin.id) redirect("/admin/utilisateurs");
+  await prisma.$transaction([
+    prisma.shipment.deleteMany({ where: { userId: id } }),
+    prisma.listing.deleteMany({ where: { sellerId: id } }),
+    prisma.item.deleteMany({ where: { userId: id } }),
+    prisma.order.deleteMany({ where: { userId: id } }),
+    prisma.transaction.deleteMany({ where: { userId: id } }),
+    prisma.user.delete({ where: { id } }),
+  ]);
+  revalidatePath("/admin/utilisateurs");
+}
+'''
+    p.write_text(t); print("  ✓ actions ajoutées :", ", ".join(need))
 PY
 
-# ═══════════ 2. CARTE PAQUET ═══════════
-w components/PackCard.tsx <<'F_EOF'
-import Link from "next/link";
-import { formatPrice, type Currency } from "@/lib/format";
-import { unsplash } from "@/lib/images";
+    w app/admin/catalogue/page.tsx <<'F_EOF'
+import { prisma } from "@/lib/db";
+import { getCurrency } from "@/lib/currency";
+import { formatPrice } from "@/lib/format";
 import { RARITY_CLASS, RARITY_LABEL } from "@/lib/pricing";
+import { deleteProductAction, importProductsAction, setProductImageAction, toggleMembershipAction, updateStockAction } from "@/app/actions";
 
-type Props = {
-  pack: { slug: string; name: string; tier: string; artKey: string };
-  priceCents: number;
-  evCents: number;
-  payoutChancePct: number;
-  jackpotRarity: string | null;
-  jackpotCents: number;
-  live: number;
-  currency: Currency;
-};
+export const metadata = { title: "Catalogue" };
 
-const ART: Record<string, string> = {
-  sac: "1584917865442-de89df76afd3",
-  montre: "1523170335258-f5ed11844a49",
-  acc: "1511499767150-a48a237f0083",
-  pret: "1539533018447-63fcce2678e3",
-};
+export default async function CataloguePage({ searchParams }: { searchParams: Promise<{ q?: string; import?: string }> }) {
+  const { q, import: imported } = await searchParams;
+  const currency = await getCurrency();
+  const search = (q ?? "").trim();
 
-export default function PackCard({ pack, priceCents, evCents, payoutChancePct, jackpotRarity, jackpotCents, live, currency }: Props) {
-  const multiple = priceCents > 0 ? jackpotCents / priceCents : 0;
+  const [products, packs] = await Promise.all([
+    prisma.product.findMany({
+      where: search ? { OR: [{ name: { contains: search } }, { slug: { contains: search } }] } : {},
+      include: { brand: true, packItems: true },
+      orderBy: { priceCents: "desc" }, take: 150,
+    }),
+    prisma.pack.findMany({ orderBy: { priceCents: "asc" } }),
+  ]);
 
   return (
-    <article className="group relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-b from-white/[.07] to-black/50 transition duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_40px_70px_-40px_#000]">
-      <Link href={`/paquets/${pack.slug}`} className="relative block overflow-hidden">
-        <div className="relative grid aspect-[1/.9] place-items-center">
-          <img src={unsplash(ART[pack.artKey] ?? ART.acc)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50 saturate-75 transition duration-1000 group-hover:scale-110 group-hover:opacity-65" />
-          <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/60 to-black/95" />
+    <section className="mx-auto max-w-6xl px-5 py-10">
+      <span className="pill pill-gold">Catalogue</span>
+      <h1 className="h-display mt-3 text-2xl">Pièces & affectation</h1>
 
-          <span className="absolute left-3 top-3 pill pill-gold">{pack.tier}</span>
-          {jackpotRarity && (
-            <span className={`absolute right-3 top-3 rounded-full border bg-black/65 px-2.5 py-1 text-[7px] font-bold uppercase tracking-[.16em] backdrop-blur ${RARITY_CLASS[jackpotRarity]}`}>
-              {RARITY_LABEL[jackpotRarity]}
-            </span>
-          )}
+      {imported && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">{imported} ligne(s) importée(s).</p>}
 
-          <div className="relative z-10 px-4 text-center">
-            <p className="text-[8px] font-bold uppercase tracking-[.3em] text-gold/70">Gain maximal</p>
-            <p className="mt-1 text-[26px] font-extrabold leading-none tracking-[-.04em]">
-              ×{multiple.toFixed(0)}
-            </p>
-            <p className="mt-1 text-[9px] uppercase tracking-[.16em] text-white/40">{formatPrice(jackpotCents, currency)}</p>
-          </div>
+      <form className="mt-4 flex gap-2">
+        <input name="q" defaultValue={search} placeholder="Rechercher une pièce…" />
+        <button className="btn btn-sm">Filtrer</button>
+      </form>
 
-          <div className="absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/70 px-3 py-2 backdrop-blur">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em]">{pack.name}</p>
-          </div>
-        </div>
-      </Link>
-
-      <div className="p-3.5">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="label">Prix du sceau</p>
-            <p className="text-lg font-extrabold tracking-[-.03em]">{formatPrice(priceCents, currency)}</p>
-          </div>
-          <div className="text-right">
-            <p className="label">Retour moyen</p>
-            <p className="text-[11px] text-white/55">{formatPrice(evCents, currency)}</p>
-          </div>
-        </div>
-
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-gold/40 to-gold2" style={{ width: `${Math.min(100, payoutChancePct * 2)}%` }} />
-        </div>
-        <p className="mt-1.5 text-[8.5px] uppercase tracking-[.12em] text-gold">
-          {payoutChancePct.toFixed(1)} % de dépasser le prix
+      <div className="mt-5 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
+        <p className="label-gold">Import en masse</p>
+        <p className="mt-1 text-[10.5px] leading-relaxed text-white/40">
+          Une pièce par ligne : <code className="text-white/70">slug|nom|marque|catégorie|prix€|stock</code>. La rareté se déduit du prix. Un slug existant met à jour.
         </p>
-
-        <div className="mt-3 flex gap-1.5">
-          <Link href={`/paquets/${pack.slug}`} className="btn btn-sm btn-ghost flex-1">Table</Link>
-          <Link href={`/paquets/${pack.slug}`} className="btn btn-sm flex-[1.4]">Sceller</Link>
-        </div>
-        <p className="mt-1.5 text-center text-[8px] uppercase tracking-[.14em] text-white/25">{live} issues ouvertes</p>
+        <form action={importProductsAction} className="mt-2">
+          <textarea name="rows" rows={4} placeholder="sac-vintage-90|Sac vintage 90|Gucci|Sacs|1450|2" className="font-mono text-[11px]" />
+          <button className="btn btn-sm mt-2">Importer</button>
+        </form>
       </div>
-    </article>
+
+      <p className="mt-6 text-[10px] uppercase tracking-[.18em] text-white/30">{products.length} pièces</p>
+      <table className="mt-2 w-full border-collapse text-[11px]">
+        <thead><tr className="border-b border-white/20 text-left text-[7.5px] uppercase tracking-[.18em] text-white/30">
+          <th className="py-2">Pièce</th><th>Rareté</th><th>Valeur</th><th>Stock</th><th>Paquets</th><th /></tr></thead>
+        <tbody>
+          {products.map((p) => {
+            const inPacks = new Set(p.packItems.map((i) => i.packId));
+            return (
+              <tr key={p.id} className="border-b border-white/10">
+                <td className="py-1.5">{p.brand.name} — {p.name}<div className="label">{p.slug}</div></td>
+                <td className={`text-[8px] font-bold uppercase ${RARITY_CLASS[p.rarity]}`}>{RARITY_LABEL[p.rarity]}</td>
+                <td>{formatPrice(p.priceCents, currency)}</td>
+                <td className="w-20">
+                  <form action={updateStockAction} id={`s-${p.id}`} className="flex gap-1">
+                    <input type="hidden" name="productId" value={p.id} />
+                    <input name="stock" type="number" defaultValue={p.stock} className="px-2 py-1" />
+                  </form>
+                </td>
+                <td>
+                  <form action={toggleMembershipAction} className="flex flex-wrap items-center gap-1.5">
+                    <input type="hidden" name="productId" value={p.id} />
+                    {packs.map((pk) => (
+                      <label key={pk.id} className="flex items-center gap-1 text-[9px] text-white/45">
+                        <input type="checkbox" name="packIds" value={pk.id} defaultChecked={inPacks.has(pk.id)} className="h-3 w-3" />
+                        {pk.tier.slice(0, 4)}
+                      </label>
+                    ))}
+                    <button className="pill">OK</button>
+                  </form>
+                </td>
+                <td>
+                  <div className="flex flex-wrap gap-1">
+                    <button form={`s-${p.id}`} className="pill">stock</button>
+                    <form action={setProductImageAction} className="flex gap-1">
+                      <input type="hidden" name="productId" value={p.id} />
+                      <input name="url" placeholder="URL image" className="w-28 px-1 py-0.5 text-[9px]" />
+                      <button className="pill">img</button>
+                    </form>
+                    <form action={deleteProductAction}>
+                      <input type="hidden" name="productId" value={p.id} />
+                      <button className="pill border-rose-400/40 text-rose-300">×</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }
 F_EOF
 
-# ═══════════ 3. ACCUEIL ═══════════
-python3 - <<'PY'
-import pathlib
-p = pathlib.Path("app/page.tsx"); t = p.read_text()
-t = t.replace(
-"            <PackCard key={e.pack.id} pack={e.pack} priceCents={e.price} payoutChancePct={e.chance} jackpotRarity={e.rarity} live={e.live} currency={currency} />",
-"            <PackCard key={e.pack.id} pack={e.pack} priceCents={e.price} evCents={e.ev} payoutChancePct={e.chance} jackpotRarity={e.rarity} jackpotCents={e.max} live={e.live} currency={currency} />", 1)
-t = t.replace("<span className=\"pill pill-gold\">Allocation d'hiver · 2026</span>",
-"<span className=\"pill pill-gold\">Cinq paliers · marge publiée</span>", 1)
-t = t.replace("""            Luxe.<span className="h-serif block text-gold2">Dévoilé.</span>""",
-"""            Sceau.<span className="h-serif block text-gold2">Ouvert.</span>""", 1)
-t = t.replace("Découvrez des pièces de créateurs emblématiques. Une révélation à la fois.",
-"Des enveloppes closes sur des pièces de créateurs. Prix calculé, cotes publiées, tirage serveur.", 1)
-p.write_text(t); print("  ✓ accueil")
-PY
+    w app/admin/utilisateurs/page.tsx <<'F_EOF'
+import { prisma } from "@/lib/db";
+import { getCurrency } from "@/lib/currency";
+import { formatPrice, formatDate } from "@/lib/format";
+import { adjustBalanceAction, deleteUserAction, resetPasswordAction, toggleRoleAction, toggleSuspendAction } from "@/app/actions";
 
-echo "  ✓ interface paquets"
+export const metadata = { title: "Clients" };
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  const currency = await getCurrency();
+  const search = (q ?? "").trim();
+
+  const users = await prisma.user.findMany({
+    where: search ? { OR: [{ name: { contains: search } }, { email: { contains: search } }] } : {},
+    orderBy: { createdAt: "desc" }, take: 100,
+    include: { _count: { select: { items: true, orders: true } } },
+  });
+
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-10">
+      <span className="pill pill-gold">Clients</span>
+      <h1 className="h-display mt-3 text-2xl">Comptes</h1>
+      <p className="mt-1 text-[11px] text-white/40">{users.length} compte(s). Un compte suspendu ne peut plus se connecter ni sceller.</p>
+
+      <form className="mt-4 flex gap-2">
+        <input name="q" defaultValue={search} placeholder="Nom ou email…" />
+        <button className="btn btn-sm">Filtrer</button>
+      </form>
+
+      <table className="mt-4 w-full border-collapse text-[11px]">
+        <thead><tr className="border-b border-white/20 text-left text-[7.5px] uppercase tracking-[.18em] text-white/30">
+          <th className="py-2">Compte</th><th>Solde</th><th>Sceaux</th><th>Rôle</th><th>Ajuster</th><th /></tr></thead>
+        <tbody>
+          {users.map((u) => (
+            <tr key={u.id} className={`border-b border-white/10 ${u.suspended ? "bg-rose-400/[.04]" : ""}`}>
+              <td className="py-1.5">
+                {u.name}
+                <div className="label">{u.email} · {formatDate(u.createdAt)}</div>
+                {u.suspended && <span className="pill mt-1 border-rose-400/40 text-rose-300">suspendu</span>}
+              </td>
+              <td className="tabular-nums">{formatPrice(u.balanceCents, currency)}</td>
+              <td className="tabular-nums">{u._count.items}</td>
+              <td>
+                <form action={toggleRoleAction}>
+                  <input type="hidden" name="userId" value={u.id} />
+                  <button className="pill">{u.role}</button>
+                </form>
+              </td>
+              <td>
+                <form action={adjustBalanceAction} className="flex gap-1">
+                  <input type="hidden" name="userId" value={u.id} />
+                  <input name="amount" type="number" step="0.01" placeholder="±€" className="w-20 px-2 py-1" />
+                  <button className="btn btn-sm btn-ghost">OK</button>
+                </form>
+              </td>
+              <td>
+                <div className="flex flex-wrap gap-1">
+                  <form action={toggleSuspendAction}>
+                    <input type="hidden" name="userId" value={u.id} />
+                    <button className="pill">{u.suspended ? "réactiver" : "suspendre"}</button>
+                  </form>
+                  <form action={resetPasswordAction} className="flex gap-1">
+                    <input type="hidden" name="userId" value={u.id} />
+                    <input name="password" placeholder="mot de passe" className="w-24 px-1 py-0.5 text-[9px]" />
+                    <button className="pill">mdp</button>
+                  </form>
+                  <form action={deleteUserAction}>
+                    <input type="hidden" name="userId" value={u.id} />
+                    <button className="pill border-rose-400/40 text-rose-300">supprimer</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+F_EOF
+    echo "  ✓ pages créées"
+  )
+done
+echo "Terminé."

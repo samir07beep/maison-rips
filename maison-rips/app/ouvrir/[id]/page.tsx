@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { getCurrency } from "@/lib/currency";
 import { candidates } from "@/lib/images";
+import { buybackRate } from "@/lib/settings";
 import RevealStage from "@/components/RevealStage";
 
 export default async function OpenPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,7 @@ export default async function OpenPage({ params }: { params: Promise<{ id: strin
       product={{ ...product, brand: product.brand.name }}
       srcs={candidates(product.imageKeys)}
       packPriceCents={order.priceCents}
-      buybackCents={Math.round(product.priceCents * 0.62)}
+      buybackCents={Math.round(product.priceCents * (await buybackRate()))}
       currency={currency}
     />
   );

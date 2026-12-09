@@ -104,6 +104,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     active
                   </label>
                   <button className="btn btn-sm">Appliquer</button>
+                  <button formAction={resetWeightsAction} className="pill">poids par défaut</button>
                 </div>
               </form>
               <p className="mt-1.5 text-[10px] text-white/35">

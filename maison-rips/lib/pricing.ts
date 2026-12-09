@@ -1,6 +1,14 @@
 export const MIN_PRICE_CENTS = 500;
 export const DEFAULT_RTP = 0.4;
 
+export const DEFAULT_WEIGHTS: Record<string, Record<string, number>> = {
+  entrée: { COMMUN: 100, PEU_COMMUN: 12, RARE: 2, EPIQUE: 0.3, LEGENDAIRE: 0.03, MYTHIQUE: 0.004 },
+  signature: { COMMUN: 45, PEU_COMMUN: 55, RARE: 8, EPIQUE: 1.2, LEGENDAIRE: 0.12, MYTHIQUE: 0.01 },
+  icône: { COMMUN: 10, PEU_COMMUN: 40, RARE: 30, EPIQUE: 4, LEGENDAIRE: 0.5, MYTHIQUE: 0.04 },
+  élite: { COMMUN: 0, PEU_COMMUN: 15, RARE: 40, EPIQUE: 18, LEGENDAIRE: 2.5, MYTHIQUE: 0.2 },
+  royale: { COMMUN: 0, PEU_COMMUN: 0, RARE: 25, EPIQUE: 45, LEGENDAIRE: 12, MYTHIQUE: 1.2 },
+};
+
 export const RARITY_ORDER = ["COMMUN", "PEU_COMMUN", "RARE", "EPIQUE", "LEGENDAIRE", "MYTHIQUE"] as const;
 
 export const RARITY_LABEL: Record<string, string> = {
@@ -40,9 +48,10 @@ export function marginPct(priceCents: number, evCents: number) {
   return priceCents > 0 ? (1 - evCents / priceCents) * 100 : 0;
 }
 
-export function effectiveWeights(rows: { rarity: string }[], weightsJson: string) {
+export function effectiveWeights(rows: { rarity: string }[], weightsJson: string, tier = "") {
   let cfg: Record<string, number> = {};
   try { cfg = JSON.parse(weightsJson); } catch {}
+  if (!Object.keys(cfg).length) cfg = DEFAULT_WEIGHTS[tier.trim().toLowerCase()] ?? {};
   const counts = new Map<string, number>();
   for (const r of rows) counts.set(r.rarity, (counts.get(r.rarity) ?? 0) + 1);
   return rows.map((r) => {

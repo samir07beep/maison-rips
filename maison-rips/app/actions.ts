@@ -7,12 +7,20 @@ import { prisma } from "@/lib/db";
 import { allocate } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
 import { runSeed } from "@/prisma/seed-core";
+import { buybackRate, setSetting } from "@/lib/settings";
+import { log as audit } from "@/lib/audit";
 
 const EUR = (c: number) => c;
 
 async function requireAdmin() {
   const u = await currentUser();
   if (u?.role !== "ADMIN") redirect("/admin");
+  return u;
+}
+
+async function logAdmin(action: string, detail: string) {
+  const u = await requireAdmin();
+  await audit(u.id, action, detail);
   return u;
 }
 
@@ -121,8 +129,8 @@ export async function claimAction(formData: FormData) {
   if (mode === "SELL") {
     const settings = await prisma.user.findFirst({ where: { role: "ADMIN" } });
     void settings;
-    const rate = 62;
-    const amount = Math.round((product.priceCents * rate) / 100);
+    const rate = await buybackRate();
+    const amount = Math.round(product.priceCents * rate);
     await prisma.$transaction([
       prisma.item.update({ where: { id: item.id }, data: { status: "SOLD" } }),
       prisma.user.update({ where: { id: user.id }, data: { balanceCents: { increment: amount } } }),
@@ -158,7 +166,7 @@ export async function itemAction(formData: FormData) {
   if (!item || item.userId !== user.id) redirect("/collection");
 
   if (mode === "SELL") {
-    const amount = Math.round(item.product.priceCents * 0.62);
+    const amount = Math.round(item.product.priceCents * (await buybackRate()));
     await prisma.$transaction([
       prisma.item.update({ where: { id: item.id }, data: { status: "SOLD" } }),
       prisma.user.update({ where: { id: user.id }, data: { balanceCents: { increment: amount } } }),
@@ -303,4 +311,128 @@ export async function toggleRoleAction(formData: FormData) {
   if (!u) redirect("/admin");
   await prisma.user.update({ where: { id: userId }, data: { role: u.role === "ADMIN" ? "USER" : "ADMIN" } });
   revalidatePath("/admin");
+}
+
+export async function refundOrderAction(formData: FormData) {
+  const id = String(formData.get("orderId"));
+  await logAdmin("remboursement", id);
+  const o = await prisma.order.findUnique({ where: { id } });
+  if (!o) redirect("/admin/commandes");
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: o.userId }, data: { balanceCents: { increment: o.priceCents } } }),
+    prisma.transaction.create({ data: { userId: o.userId, type: "CREDIT", amountCents: o.priceCents, note: "Remboursement bureau" } }),
+    prisma.item.updateMany({ where: { userId: o.userId, productId: o.productId ?? "", status: "PENDING" }, data: { status: "SOLD" } }),
+  ]);
+  revalidatePath("/admin/commandes");
+}
+
+export async function deleteListingAction(formData: FormData) {
+  await logAdmin("annonce retirée", String(formData.get("listingId")));
+  await prisma.listing.delete({ where: { id: String(formData.get("listingId")) } });
+  revalidatePath("/admin/marche");
+}
+
+export async function saveSettingsAction(formData: FormData) {
+  await logAdmin("réglages", "mise à jour");
+  const rate = Number(formData.get("buybackRate"));
+  if (Number.isFinite(rate) && rate >= 0 && rate <= 100) await setSetting("buybackRate", String(Math.round(rate)));
+  const welcome = Number(formData.get("welcome"));
+  if (Number.isFinite(welcome) && welcome >= 0) await setSetting("welcomeCents", String(Math.round(welcome * 100)));
+  revalidatePath("/admin/reglages");
+}
+
+export async function resetWeightsAction(formData: FormData) {
+  await logAdmin("poids réinitialisés", String(formData.get("packId")));
+  const id = String(formData.get("packId"));
+  const pack = await prisma.pack.findUnique({ where: { id } });
+  if (!pack) redirect("/admin");
+  const { DEFAULT_WEIGHTS } = await import("@/lib/pricing");
+  const w = DEFAULT_WEIGHTS[pack.tier.trim().toLowerCase()] ?? DEFAULT_WEIGHTS["entrée"];
+  await prisma.pack.update({ where: { id }, data: { rarityWeights: JSON.stringify(w) } });
+  revalidatePath("/admin");
+}
+
+export async function setProductImageAction(formData: FormData) {
+  await logAdmin("image", String(formData.get("productId")));
+  const url = String(formData.get("url") || "").trim();
+  if (!url) redirect("/admin/catalogue");
+  await prisma.product.update({ where: { id: String(formData.get("productId")) }, data: { imageKeys: JSON.stringify([url]) } });
+  revalidatePath("/admin/catalogue");
+}
+
+export async function resetPasswordAction(formData: FormData) {
+  await logAdmin("mot de passe", String(formData.get("userId")));
+  const pw = String(formData.get("password") || "");
+  if (pw.length < 8) redirect("/admin/utilisateurs");
+  const { hashPassword } = await import("@/lib/auth");
+  await prisma.user.update({ where: { id: String(formData.get("userId")) }, data: { passwordHash: hashPassword(pw) } });
+  revalidatePath("/admin/utilisateurs");
+}
+
+export async function importProductsAction(formData: FormData) {
+  await logAdmin("import", "catalogue");
+  const raw = String(formData.get("rows") || "");
+  const { rarityFor } = await import("@/lib/pricing");
+  let n = 0;
+  for (const line of raw.split("\n")) {
+    const c = line.split("|").map((x) => x.trim());
+    if (c.length < 5 || !c[0] || !c[1] || !c[2]) continue;
+    const [slug, name, brand, category, eur, stock] = c;
+    const price = Number(eur);
+    if (!Number.isFinite(price) || price <= 0) continue;
+    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
+    await prisma.product.upsert({
+      where: { slug },
+      update: { name, category: category || "Accessoires", priceCents: Math.round(price * 100), stock: Math.max(0, Math.floor(Number(stock) || 0)) },
+      create: {
+        slug, name, category: category || "Accessoires", condition: "Neuf", rarity: rarityFor(price),
+        priceCents: Math.round(price * 100), costCents: Math.round(price * 100 * 0.62),
+        stock: Math.max(0, Math.floor(Number(stock) || 0)), imageKeys: "[]", brandId: b.id,
+      },
+    });
+    n++;
+  }
+  revalidatePath("/admin/catalogue");
+  redirect(`/admin/catalogue?import=${n}`);
+}
+
+export async function toggleMembershipAction(formData: FormData) {
+  await logAdmin("affectation", String(formData.get("productId")));
+  const productId = String(formData.get("productId"));
+  const packIds = formData.getAll("packIds").map(String);
+  const packs = await prisma.pack.findMany({ select: { id: true } });
+  for (const p of packs) {
+    const inIt = packIds.includes(p.id);
+    const exists = await prisma.packItem.findUnique({ where: { packId_productId: { packId: p.id, productId } } });
+    if (inIt && !exists) await prisma.packItem.create({ data: { packId: p.id, productId, weight: 1 } });
+    else if (!inIt && exists) await prisma.packItem.delete({ where: { id: exists.id } });
+  }
+  revalidatePath("/admin/catalogue");
+}
+
+export async function deleteProductAction(formData: FormData) {
+  await logAdmin("pièce supprimée", String(formData.get("productId")));
+  const id = String(formData.get("productId"));
+  await prisma.$transaction([
+    prisma.packItem.deleteMany({ where: { productId: id } }),
+    prisma.listing.deleteMany({ where: { productId: id } }),
+    prisma.item.updateMany({ where: { productId: id }, data: { status: "SOLD" } }),
+    prisma.product.delete({ where: { id } }),
+  ]);
+  revalidatePath("/admin/catalogue");
+}
+
+export async function deleteUserAction(formData: FormData) {
+  const admin = await logAdmin("compte supprimé", String(formData.get("userId")));
+  const id = String(formData.get("userId"));
+  if (id === admin.id) redirect("/admin/utilisateurs");
+  await prisma.$transaction([
+    prisma.shipment.deleteMany({ where: { userId: id } }),
+    prisma.listing.deleteMany({ where: { sellerId: id } }),
+    prisma.item.deleteMany({ where: { userId: id } }),
+    prisma.order.deleteMany({ where: { userId: id } }),
+    prisma.transaction.deleteMany({ where: { userId: id } }),
+    prisma.user.delete({ where: { id } }),
+  ]);
+  revalidatePath("/admin/utilisateurs");
 }

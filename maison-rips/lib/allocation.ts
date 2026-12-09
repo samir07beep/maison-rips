@@ -11,7 +11,7 @@ export async function allocate(packId: string) {
     });
     if (!lines.length) throw new Error("PACK_EMPTY");
 
-    const weights = effectiveWeights(lines.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}");
+    const weights = effectiveWeights(lines.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}", pack?.tier ?? "");
     const total = weights.reduce((a, w) => a + w, 0);
     if (total <= 0) throw new Error("PACK_EMPTY");
 
@@ -45,7 +45,7 @@ export async function packOdds(packId: string) {
   });
 
   const live = lines.filter((l) => l.product.stock > 0);
-  const weights = effectiveWeights(live.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}");
+  const weights = effectiveWeights(live.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}", pack?.tier ?? "");
   const total = weights.reduce((a, w) => a + w, 0);
 
   const rows: PackOdds[] = lines.map((l) => {

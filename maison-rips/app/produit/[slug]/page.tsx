@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice } from "@/lib/format";
 import { candidates } from "@/lib/images";
+import { buybackRate } from "@/lib/settings";
 import { buyListingAction } from "@/app/actions";
 import ProductImage from "@/components/ProductImage";
 
@@ -38,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div className="kv"><span className="kv-k">Valeur vérifiée</span><span className="font-semibold">{formatPrice(product.priceCents, currency)}</span></div>
             <div className="kv"><span className="kv-k">État</span><span>{product.condition}</span></div>
             <div className="kv"><span className="kv-k">Provenance</span><span>{product.condition === "Neuf" ? "Boutique · non porté" : "Propriétaire unique · documenté"}</span></div>
-            <div className="kv"><span className="kv-k">Offre de rachat</span><span>{formatPrice(Math.round(product.priceCents * 0.62), currency)}</span></div>
+            <div className="kv"><span className="kv-k">Offre de rachat</span><span>{formatPrice(Math.round(product.priceCents * (await buybackRate())), currency)}</span></div>
           </div>
 
           <div className="mt-4">
