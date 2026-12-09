@@ -20,17 +20,6 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
-      },
-      animationX: {
-        fadeUp: "fadeUp .5s ease-out",
-        marquee: "marquee 28s linear infinite",
-        glowPulse: "glowPulse 3.2s ease-in-out infinite",
-      },
-      keyframes: {
-        fadeUp: {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
         marquee: {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
@@ -39,6 +28,11 @@ const config: Config = {
           "0%, 100%": { opacity: "0.35" },
           "50%": { opacity: "0.8" },
         },
+      },
+      animation: {
+        fadeUp: "fadeUp .5s ease-out",
+        marquee: "marquee 28s linear infinite",
+        glowPulse: "glowPulse 3.2s ease-in-out infinite",
       },
     },
   },
