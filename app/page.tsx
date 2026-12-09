@@ -59,7 +59,7 @@ export default async function Home() {
             <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">01 — Allocations scellées</p>
             <h2 className="h-display mt-1.5 text-2xl">Paquets <span className="h-serif">en vedette</span></h2>
           </div>
-          <Link href="/paquets" className="label hover:text-gold">Tous les cinq</Link>
+          <Link href="/paquets" className="label hover:text-gold">Voir les cinq</Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {enriched.map((e) => (
@@ -71,7 +71,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 py-11">
         <div className="mb-5 border-b border-white/10 pb-3">
           <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">02 — Dernières révélations</p>
-          <h2 className="h-display mt-1.5 text-2xl">Sorties du <span className="h-serif">coffre</span></h2>
+          <h2 className="h-display mt-1.5 text-2xl">Dernières <span className="h-serif">révélations</span></h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {recent.map((it) => (
@@ -107,14 +107,14 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-11">
-        <p className="label-gold mb-3">La mécanique</p>
+        <p className="label-gold mb-3">Le principe</p>
         <h2 className="h-display mb-5 text-2xl">Quatre étapes, <span className="h-serif">entièrement publiées</span></h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {[
-            ["01", "Alimenter le portefeuille", "Carte ou virement. Solde tenu en EUR, USD ou CAD."],
-            ["02", "Sceller une allocation", "Chaque paquet publie ses issues et leurs probabilités."],
-            ["03", "Rompre le sceau", "Tirage serveur. Le stock décrémente dans la même transaction."],
-            ["04", "Conserver, revendre, vendre, expédier", "Courrier assuré, ou crédit immédiat au taux de rachat annoncé."],
+            ["01", "Créditer le portefeuille", "Carte ou virement. Solde tenu en EUR, USD ou CAD."],
+            ["02", "Choisir un paquet", "Chaque paquet publie ses issues et leurs probabilités."],
+            ["03", "Ouvrir le paquet", "Tirage côté serveur, stock décrémenté dans la même transaction."],
+            ["04", "Conserver, revendre, mettre en vente ou expédier", "Courrier assuré, ou crédit immédiat au taux de rachat annoncé."],
           ].map(([n, t, d]) => (
             <div key={n} className="card p-5">
               <p className="label-gold">{n}</p>

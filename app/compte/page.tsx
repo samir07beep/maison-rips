@@ -28,7 +28,7 @@ export default async function AccountPage() {
       <p className="mt-1 text-[12px] text-white/40">{user.email} · membre depuis {formatDate(user.createdAt)}</p>
 
       <div className="mt-5 grid grid-cols-3 gap-2">
-        {[["Solde", formatPrice(user.balanceCents, currency)], ["Sceaux", String(items.length)], ["Dépensé", formatPrice(spent, currency)]].map(([l, v]) => (
+        {[["Solde", formatPrice(user.balanceCents, currency)], ["Tirages", String(items.length)], ["Dépensé", formatPrice(spent, currency)]].map(([l, v]) => (
           <div key={l} className="card p-4">
             <p className="label">{l}</p>
             <p className="mt-1 text-xl font-extrabold tracking-[-.04em]">{v}</p>
@@ -43,7 +43,7 @@ export default async function AccountPage() {
       </div>
 
       <div className="mt-8 border-t border-white/10 pt-5">
-        <h2 className="h-display text-lg">Historique des sceaux</h2>
+        <h2 className="h-display text-lg">Historique des tirages</h2>
         {items.length === 0 ? <p className="mt-2 text-[11px] text-white/30">Aucun tirage.</p> : items.map((i) => (
           <div key={i.id} className="kv">
             <div>

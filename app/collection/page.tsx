@@ -27,7 +27,7 @@ export default async function CollectionPage() {
     <section className="mx-auto max-w-6xl px-5 py-11">
       <div className="flex items-end justify-between">
         <div>
-          <span className="pill pill-gold">Coffre privé</span>
+          <span className="pill pill-gold">Collection privée</span>
           <h1 className="h-display mt-3 text-3xl">Ma <span className="h-serif">collection</span></h1>
           <p className="mt-1 text-[12px] text-white/40">{items.length} pièce(s) détenue(s)</p>
         </div>
@@ -39,7 +39,7 @@ export default async function CollectionPage() {
 
       {items.length === 0 ? (
         <div className="mt-7 rounded-2xl border border-dashed border-white/20 p-10 text-center">
-          <p className="font-serif text-xl">Le coffre est vide</p>
+          <p className="font-serif text-xl">Votre collection est vide</p>
           <Link href="/paquets" className="btn mt-4">Explorer les paquets</Link>
         </div>
       ) : (

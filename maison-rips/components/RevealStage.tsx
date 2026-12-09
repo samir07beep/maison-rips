@@ -40,7 +40,7 @@ export default function RevealStage(p: Props) {
             </span>
             <span className="absolute -bottom-3.5 grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold2 to-gold font-serif text-sm italic text-bg">MR</span>
           </div>
-          <p className="label mt-8">{step === 0 ? "Rupture du sceau" : "Enveloppe ouverte"}</p>
+          <p className="label mt-8">{step === 0 ? "Ouverture" : "Enveloppe ouverte"}</p>
         </div>
       )}
 
@@ -59,10 +59,10 @@ export default function RevealStage(p: Props) {
 
           {step === 3 && (
             <div className="mt-5 animate-[fadeUp_.5s_ease-out] text-center">
-              <p className="label-gold">Vous avez reçu</p>
+              <p className="label-gold">Votre pièce</p>
               <p className="mt-1 text-[27px] font-extrabold tracking-[-.04em]">{formatPrice(p.product.priceCents, p.currency as never)}</p>
               <p className="mt-1 text-[10.5px] text-white/30">
-                {gain ? `Au-dessus du sceau de ${formatPrice(p.packPriceCents, p.currency as never)}` : `En dessous du sceau de ${formatPrice(p.packPriceCents, p.currency as never)}`}
+                {gain ? `Au-dessus de la valeur du paquet : ${formatPrice(p.packPriceCents, p.currency as never)}` : `Sous la valeur du paquet : ${formatPrice(p.packPriceCents, p.currency as never)}`}
               </p>
 
               <div className="mt-4 grid grid-cols-2 gap-2">

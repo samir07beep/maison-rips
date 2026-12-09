@@ -5,11 +5,13 @@ import { currentUser } from "@/lib/auth";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
-import { dispatchAction, updatePackAction, updateStockAction } from "@/app/actions";
+import { dispatchAction, seedAction, updatePackAction, updateStockAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
+export const maxDuration = 60;
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ seed?: string; p?: string; k?: string }> }) {
+  const { seed, p: sp, k: sk } = await searchParams;
   const user = await currentUser();
   if (!user) redirect("/connexion");
   if (user.role !== "ADMIN") {
@@ -43,6 +45,18 @@ export default async function AdminPage() {
     <section className="mx-auto max-w-5xl px-5 py-10">
       <span className="pill pill-gold">Exploitation</span>
       <h1 className="h-display mt-3 text-2xl">Console</h1>
+
+      {seed === "ok" && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">Catalogue régénéré : {sk} paquets, {sp} pièces.</p>}
+      {seed === "skip" && <p className="mt-3 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-[11px]">Catalogue déjà présent. Utilise « Régénérer » pour écraser.</p>}
+
+      <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
+        <p className="label-gold">Catalogue</p>
+        <p className="mt-1 text-[11px] text-white/45">47 pièces et 5 paquets, plus les comptes admin et client.</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <form action={seedAction}><button className="btn btn-sm">Seeder si vide</button></form>
+          <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
+        </div>
+      </div>
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[["Chiffre d'affaires", formatPrice(revenue, currency)], ["Rachats payés", formatPrice(buyback, currency)], ["Tirages", String(items.length)]].map(([l, v]) => (

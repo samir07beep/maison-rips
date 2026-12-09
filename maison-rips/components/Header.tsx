@@ -27,7 +27,7 @@ export default async function Header() {
               Maison<span className="text-gold">Rips</span>
             </span>
             <span className="mt-1 block text-[6.5px] uppercase tracking-[.34em] text-white/35">
-              Maison de révélation
+              Le luxe, dévoilé
             </span>
           </span>
         </Link>

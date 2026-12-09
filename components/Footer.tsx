@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
         <div>
           <p className="max-w-xs text-[10.5px] leading-relaxed text-white/35">
-            Une maison à enveloppes scellées pour la mode de créateur, l'horlogerie fine et les accessoires rares.
+            Une maison d'enveloppes scellées pour la mode de créateur, l'horlogerie et les accessoires rares.
             Chaque allocation est séquencée côté serveur et publiée intégralement.
           </p>
           <p className="mt-4 text-3xl font-extrabold uppercase leading-[.9] tracking-[-.04em] text-white/10">

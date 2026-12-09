@@ -4,13 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma db push --skip-generate && next build",
+    "build": "prisma generate && prisma db push --skip-generate && tsx prisma/seed-if-empty.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "npm install && prisma db push && npm run db:seed"
+    "setup": "npm install && prisma db push && npm run db:seed",
+    "db:seed:if-empty": "tsx prisma/seed-if-empty.ts",
+    "images:fetch": "node scripts/fetch-product-images.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.2.1",

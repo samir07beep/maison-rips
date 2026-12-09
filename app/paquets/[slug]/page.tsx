@@ -65,14 +65,14 @@ export default async function PackDetail({ params, searchParams }: {
                 <Link href="/connexion" className="btn w-full">Se connecter pour ouvrir</Link>
               )}
             </form>
-            <p className="mt-2 text-center text-[10px] text-white/30">Allocations définitives. Stock réservé côté serveur au tirage.</p>
+            <p className="mt-2 text-center text-[10px] text-white/30">Tirages définitifs. Stock réservé côté serveur au tirage.</p>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pb-12">
         <div className="mb-3 flex items-end justify-between border-b border-white/10 pb-2">
-          <h2 className="h-display text-xl">Table <span className="h-serif">complète</span></h2>
+          <h2 className="h-display text-xl">Table des <span className="h-serif">probabilités</span></h2>
           <span className="label">{odds.rows.length} lignes</span>
         </div>
         <table className="w-full border-collapse text-[11px]">

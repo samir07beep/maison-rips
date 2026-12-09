@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { allocate } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
+import { runSeed } from "@/prisma/seed-core";
 
 const EUR = (c: number) => c;
 
@@ -74,7 +75,7 @@ export async function buyPackAction(formData: FormData) {
 
   const order = await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id: user.id }, data: { balanceCents: { decrement: pack.priceCents } } });
-    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: pack.priceCents, note: `Sceau — ${pack.name}` } });
+    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: pack.priceCents, note: `Paquet — ${pack.name}` } });
     const o = await tx.order.create({
       data: { userId: user.id, packId: pack.id, productId: product.id, priceCents: pack.priceCents },
     });
@@ -134,7 +135,7 @@ export async function claimAction(formData: FormData) {
   if (mode === "SHIP") {
     await prisma.$transaction([
       prisma.item.update({ where: { id: item.id }, data: { status: "SHIPPING" } }),
-      prisma.shipment.create({ data: { userId: user.id, itemId: item.id, address: "Adresse au dossier" } }),
+      prisma.shipment.create({ data: { userId: user.id, itemId: item.id, address: "Adresse enregistrée" } }),
     ]);
     redirect("/compte");
   }
@@ -208,7 +209,7 @@ export async function dispatchAction(formData: FormData) {
   if (user?.role !== "ADMIN") redirect("/admin");
   await prisma.shipment.update({
     where: { id: String(formData.get("shipmentId")) },
-    data: { status: "EXPEDIE" },
+    data: { status: "EXPÉDIÉ" },
   });
   revalidatePath("/admin");
 }
@@ -230,4 +231,17 @@ export async function updateStockAction(formData: FormData) {
     data: { stock: Math.max(0, Math.floor(Number(formData.get("stock")))) },
   });
   revalidatePath("/admin");
+}
+
+export async function seedAction(formData: FormData) {
+  const user = await currentUser();
+  if (user?.role !== "ADMIN") redirect("/admin");
+  const force = formData.get("force") === "1";
+  const [packs, products] = await Promise.all([prisma.pack.count(), prisma.product.count()]);
+  if (!force && (packs > 0 || products > 0)) redirect(`/admin?seed=skip&p=${products}&k=${packs}`);
+  const r = await runSeed(prisma);
+  const admin = await prisma.user.findUnique({ where: { email: "admin@maison-rips.fr" } });
+  if (admin) await createSession(admin.id);
+  revalidatePath("/", "layout");
+  redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
 }

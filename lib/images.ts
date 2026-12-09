@@ -13,7 +13,7 @@ export const unsplash = (id: string, w = 900) =>
 export function candidates(imageKeys: string): string[] {
   try {
     const keys = JSON.parse(imageKeys) as string[];
-    return keys.map((k) => (k.startsWith("http") ? k : unsplash(k)));
+    return keys.map((k) => (k.startsWith("http") || k.startsWith("/") ? k : unsplash(k)));
   } catch {
     return [];
   }
