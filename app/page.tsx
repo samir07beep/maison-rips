@@ -5,16 +5,20 @@ import { formatPrice } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
 import ProductImage from "@/components/ProductImage";
+import Hero from "@/components/Hero";
 import { candidates, unsplash } from "@/lib/images";
 
 const HERO = ["1490481651871-ab68de25d43d", "1441986300917-64674bd600d8", "1483985988355-763728e1935b"];
 
 export default async function Home() {
   const currency = await getCurrency();
-  const [packs, featured, recent] = await Promise.all([
+  const [packs, featured, recent, openedCount, topWin, winFeed] = await Promise.all([
     prisma.pack.findMany({ where: { active: true }, take: 3 }),
     prisma.product.findMany({ where: { priceCents: { gt: 500000 } }, orderBy: { priceCents: "desc" }, take: 3, include: { brand: true } }),
     prisma.item.findMany({ orderBy: { createdAt: "desc" }, take: 4, include: { product: { include: { brand: true } }, user: true } }),
+    prisma.item.count(),
+    prisma.product.findFirst({ orderBy: { priceCents: "desc" } }),
+    prisma.item.findMany({ orderBy: { createdAt: "desc" }, take: 12, include: { product: { include: { brand: true } } } }),
   ]);
 
   const enriched = await Promise.all(
@@ -34,29 +38,14 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative flex min-h-[540px] items-end overflow-hidden">
-        <ProductImage srcs={HERO.map((h) => unsplash(h, 1400))} alt="" brand="MR" className="absolute inset-0" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,9,8,.6),rgba(10,9,8,.2)_32%,rgba(10,9,8,.8)_74%,rgba(10,9,8,.99))]" />
-        <div className="absolute right-4 top-4 z-10 flex flex-col items-end gap-2">
-          <div className="card rounded-xl px-3 py-2 text-right backdrop-blur">
-            <p className="text-sm font-extrabold">100 %</p>
-            <p className="text-[7px] uppercase tracking-[.18em] text-white/35">Cotes publiées</p>
-          </div>
-        </div>
-        <div className="relative z-10 w-full px-5 pb-9 pt-8">
-          <span className="pill pill-gold">Cinq paliers · marge publiée</span>
-          <h1 className="h-display mt-3 text-[46px] sm:text-[58px]">
-            Sceau.<span className="h-serif block text-gold2">Ouvert.</span>
-          </h1>
-          <p className="mt-3 max-w-sm text-[12.5px] text-white/70">
-            Des enveloppes closes sur des pièces de créateurs. Prix calculé, cotes publiées, tirage serveur.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/paquets" className="btn">Voir les paliers</Link>
-            <Link href="/fonctionnement" className="btn btn-ghost">Comment ça marche</Link>
-          </div>
-        </div>
-      </section>
+      <Hero
+        shots={featured.map((f) => ({ srcs: candidates(f.imageKeys), brand: f.brand.name, name: f.name, priceCents: f.priceCents }))}
+        currency={currency}
+        opened={openedCount}
+        biggestCents={topWin?.priceCents ?? 0}
+        wins={winFeed.map((w) => ({ name: w.product.name, brand: w.product.brand.name, priceCents: w.product.priceCents }))}
+        chancePct={enriched.length ? enriched.reduce((a, e) => a + e.payoutChancePct, 0) / enriched.length : 0}
+      />
 
       <section className="mx-auto max-w-6xl px-5 py-11">
         <div className="mb-5 flex items-end justify-between border-b border-white/10 pb-3">
