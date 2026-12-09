@@ -55,6 +55,7 @@ export default async function PackDetail({ params, searchParams }: {
             </div>
 
             {erreur === "solde" && <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">Solde insuffisant. <Link href="/portefeuille" className="underline">Recharger</Link>.</p>}
+            {erreur === "suspendu" && <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">Compte suspendu. <Link href="/contact" className="underline">Contacter le bureau</Link>.</p>}
             {erreur === "epuise" && <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">Allocation épuisée.</p>}
 
             <form action={buyPackAction} className="mt-4">

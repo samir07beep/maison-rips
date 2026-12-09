@@ -5,7 +5,8 @@ import { currentUser } from "@/lib/auth";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
-import { dispatchAction, seedAction, updatePackAction, updateStockAction } from "@/app/actions";
+import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
+import { adjustBalanceAction, dispatchAction, seedAction, setPackEconomyAction, toggleRoleAction, toggleSuspendAction, updateStockAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
@@ -28,12 +29,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const currency = await getCurrency();
-  const [packs, products, shipments, tx, items] = await Promise.all([
+  const [packs, products, shipments, tx, items, users] = await Promise.all([
     prisma.pack.findMany({ orderBy: { priceCents: "asc" } }),
     prisma.product.findMany({ include: { brand: true }, orderBy: { priceCents: "desc" } }),
     prisma.shipment.findMany({ orderBy: { createdAt: "desc" }, include: { user: true } }),
     prisma.transaction.findMany(),
     prisma.item.findMany(),
+    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 60 }),
   ]);
 
   const revenue = tx.filter((t) => t.type === "DEBIT" && t.note.startsWith("Sceau")).reduce((a, t) => a + t.amountCents, 0);
@@ -65,11 +67,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="kv mt-3"><span className="kv-k">Marge brute estimée</span><span className="font-semibold">{formatPrice(revenue - buyback, currency)}</span></div>
 
-      <h2 className="h-display mt-8 border-b border-white/10 pb-2 text-lg">Allocations</h2>
+      <h2 className="h-display mt-8 border-b border-white/10 pb-2 text-lg">Économie</h2>
+      <p className="mt-2 text-[10.5px] text-white/35">Le RTP fixe la marge : prix = espérance ÷ RTP. Les poids pilotent la distribution.</p>
       <div className="mt-3 space-y-2">
         {packs.map((p, idx) => {
           const odds = oddsByPack[idx];
-          const prices = odds.rows.map((r) => r.priceCents);
+          let w: Record<string, number> = {};
+          try { w = JSON.parse(p.rarityWeights); } catch {}
           return (
             <div key={p.id} className="rounded-xl border border-gold/25 bg-gold/[.045] p-4">
               <div className="flex items-start justify-between">
@@ -78,25 +82,73 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <p className="font-semibold">{p.name}</p>
                 </div>
                 <div className="text-right text-[11px]">
-                  <p className="label">VA / prix</p>
-                  <p>{formatPrice(odds.expectedValueCents, currency)} / {formatPrice(p.priceCents, currency)}</p>
+                  <p className="label">Prix · marge</p>
+                  <p className={odds.marginPct < 30 ? "text-rose-300" : ""}>{formatPrice(odds.priceCents, currency)} · {odds.marginPct.toFixed(0)} %</p>
                 </div>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full bg-gold" style={{ width: `${Math.min(100, (odds.expectedValueCents / p.priceCents) * 50)}%` }} />
-              </div>
-              <p className="mt-1.5 text-[10px] text-white/35">
-                VA pondérée à {((odds.expectedValueCents / p.priceCents) * 100).toFixed(0)} % du prix · amplitude {formatPrice(Math.min(...prices), currency)} – {formatPrice(Math.max(...prices), currency)}
-              </p>
-              <form action={updatePackAction} className="mt-2 flex gap-2">
+              <form action={setPackEconomyAction} className="mt-2.5">
                 <input type="hidden" name="packId" value={p.id} />
-                <input name="price" type="number" step="0.01" defaultValue={(p.priceCents / 100).toFixed(2)} className="max-w-[130px]" />
-                <button className="btn btn-sm btn-ghost">Mettre à jour le prix</button>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="block">
+                    <span className="label">RTP %</span>
+                    <input name="rtp" type="number" step="1" min="30" max="95" defaultValue={(p.rtp * 100).toFixed(0)} className="mt-1 w-16 px-2 py-1" />
+                  </label>
+                  {RARITY_ORDER.map((r) => (
+                    <label key={r} className="block">
+                      <span className="label">{RARITY_LABEL[r]}</span>
+                      <input name={`w_${r}`} type="number" step="0.01" min="0" defaultValue={w[r] ?? 0} className="mt-1 w-16 px-2 py-1" />
+                    </label>
+                  ))}
+                  <label className="flex items-center gap-1.5 pb-2 text-[10px] text-white/50">
+                    <input type="checkbox" name="active" value="1" defaultChecked={p.active} className="h-3 w-3" />
+                    active
+                  </label>
+                  <button className="btn btn-sm">Appliquer</button>
+                </div>
               </form>
+              <p className="mt-1.5 text-[10px] text-white/35">
+                Espérance {formatPrice(odds.expectedValueCents, currency)} · chance de dépasser {odds.payoutChancePct.toFixed(1)} %
+              </p>
             </div>
           );
         })}
       </div>
+
+      <h2 className="h-display mt-8 border-b border-white/10 pb-2 text-lg">Clients</h2>
+      <table className="mt-2 w-full border-collapse text-[11px]">
+        <thead><tr className="border-b border-white/20 text-left text-[7.5px] uppercase tracking-[.18em] text-white/30">
+          <th className="py-2">Compte</th><th>Solde</th><th>Rôle</th><th>Statut</th><th>Ajuster</th></tr></thead>
+        <tbody>
+          {users.map((u) => (
+            <tr key={u.id} className="border-b border-white/10">
+              <td className="py-1.5">{u.name}<div className="label">{u.email}</div></td>
+              <td className="tabular-nums">{formatPrice(u.balanceCents, currency)}</td>
+              <td>
+                <form action={toggleRoleAction}>
+                  <input type="hidden" name="userId" value={u.id} />
+                  <button className="pill">{u.role}</button>
+                </form>
+              </td>
+              <td>{u.suspended ? <span className="pill border-rose-400/40 text-rose-300">suspendu</span> : <span className="pill">actif</span>}</td>
+              <td>
+                <div className="flex flex-wrap items-center gap-1">
+                  <form action={adjustBalanceAction} className="flex gap-1">
+                    <input type="hidden" name="userId" value={u.id} />
+                    <input name="amount" type="number" step="0.01" placeholder="±€" className="w-20 px-2 py-1" />
+                    <button className="btn btn-sm btn-ghost">OK</button>
+                  </form>
+                  {u.role !== "ADMIN" && (
+                    <form action={toggleSuspendAction}>
+                      <input type="hidden" name="userId" value={u.id} />
+                      <button className="pill">{u.suspended ? "réactiver" : "suspendre"}</button>
+                    </form>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       <h2 className="h-display mt-8 border-b border-white/10 pb-2 text-lg">Inventaire</h2>
       <table className="mt-2 w-full border-collapse text-[11px]">

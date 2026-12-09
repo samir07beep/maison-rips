@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         String        @default("USER")
+  balanceCents Int           @default(0)
+  suspended    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  items        Item[]
+  orders       Order[]
+  transactions Transaction[]
+  listings     Listing[]
+  shipments    Shipment[]
+}
+
+model Brand {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  name       String
+  category   String
+  condition  String
+  priceCents Int
+  costCents  Int
+  stock      Int        @default(0)
+  imageKeys  String
+  brandId    String
+  brand      Brand      @relation(fields: [brandId], references: [id])
+  packItems  PackItem[]
+  items      Item[]
+  listings   Listing[]
+}
+
+model Pack {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  name       String
+  tier       String
+  tagline    String
+  priceCents Int
+  artKey     String
+  active     Boolean    @default(true)
+  items      PackItem[]
+  orders     Order[]
+}
+
+model PackItem {
+  id        String  @id @default(cuid())
+  packId    String
+  productId String
+  weight    Float
+  pack      Pack    @relation(fields: [packId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([packId, productId])
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  userId     String
+  packId     String
+  productId  String?
+  priceCents Int
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  pack       Pack     @relation(fields: [packId], references: [id])
+}
+
+model Item {
+  id          String   @id @default(cuid())
+  userId      String
+  productId   String
+  status      String   @default("KEPT")
+  acquiredVia String   @default("PACK")
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model Listing {
+  id         String   @id @default(cuid())
+  productId  String
+  sellerId   String
+  priceCents Int
+  createdAt  DateTime @default(now())
+  product    Product  @relation(fields: [productId], references: [id])
+  seller     User     @relation(fields: [sellerId], references: [id])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  amountCents Int
+  note        String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Shipment {
+  id        String   @id @default(cuid())
+  userId    String
+  itemId    String
+  address   String
+  status    String   @default("DEMANDE")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}

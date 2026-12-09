@@ -15,7 +15,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
 
       {erreur && (
         <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-center text-[11px]">
-          {erreur === "identifiants" ? "Identifiants incorrects." : erreur === "existe" ? "Cet email est déjà utilisé." : "Nom, email et mot de passe (8 caractères) requis."}
+          {erreur === "identifiants" ? "Identifiants incorrects." : erreur === "existe" ? "Cet email est déjà utilisé." : erreur === "suspendu" ? "Compte suspendu par le bureau." : "Nom, email et mot de passe (8 caractères) requis."}
         </p>
       )}
 

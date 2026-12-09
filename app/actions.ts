@@ -10,6 +10,12 @@ import { runSeed } from "@/prisma/seed-core";
 
 const EUR = (c: number) => c;
 
+async function requireAdmin() {
+  const u = await currentUser();
+  if (u?.role !== "ADMIN") redirect("/admin");
+  return u;
+}
+
 export async function registerAction(formData: FormData) {
   const name = String(formData.get("name") || "").trim();
   const email = String(formData.get("email") || "").trim().toLowerCase();
@@ -40,6 +46,7 @@ export async function loginAction(formData: FormData) {
   if (!user || !verifyPassword(password, user.passwordHash)) {
     redirect("/connexion?erreur=identifiants");
   }
+  if (user.suspended) redirect("/connexion?erreur=suspendu");
   await createSession(user.id);
   redirect("/compte");
 }
@@ -244,4 +251,56 @@ export async function seedAction(formData: FormData) {
   if (admin) await createSession(admin.id);
   revalidatePath("/", "layout");
   redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
+}
+
+export async function setPackEconomyAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("packId"));
+  const rtp = Number(formData.get("rtp")) / 100;
+  const active = formData.get("active") === "1";
+
+  const weights: Record<string, number> = {};
+  for (const r of ["COMMUN", "PEU_COMMUN", "RARE", "EPIQUE", "LEGENDAIRE", "MYTHIQUE"]) {
+    const v = Number(formData.get(`w_${r}`));
+    if (Number.isFinite(v) && v > 0) weights[r] = v;
+  }
+
+  await prisma.pack.update({
+    where: { id },
+    data: { rtp: rtp > 0 && rtp < 1 ? rtp : 0.6, active, rarityWeights: JSON.stringify(weights) },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/paquets");
+}
+
+export async function adjustBalanceAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  const cents = Math.round(Number(formData.get("amount")) * 100);
+  if (!cents) redirect("/admin");
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { balanceCents: { increment: cents } } }),
+    prisma.transaction.create({
+      data: { userId, type: cents > 0 ? "CREDIT" : "DEBIT", amountCents: Math.abs(cents), note: "Ajustement bureau" },
+    }),
+  ]);
+  revalidatePath("/admin");
+}
+
+export async function toggleSuspendAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  const u = await prisma.user.findUnique({ where: { id: userId } });
+  if (!u || u.role === "ADMIN") redirect("/admin");
+  await prisma.user.update({ where: { id: userId }, data: { suspended: !u.suspended } });
+  revalidatePath("/admin");
+}
+
+export async function toggleRoleAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  const u = await prisma.user.findUnique({ where: { id: userId } });
+  if (!u) redirect("/admin");
+  await prisma.user.update({ where: { id: userId }, data: { role: u.role === "ADMIN" ? "USER" : "ADMIN" } });
+  revalidatePath("/admin");
 }
