@@ -1,9 +1,0 @@
-node_modules
-.next
-.env
-.env.local
-*.db
-*.db-journal
-.DS_Store
-next-env.d.ts
-.vercel
