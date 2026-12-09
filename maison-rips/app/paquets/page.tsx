@@ -26,7 +26,15 @@ export default async function PacksPage() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {enriched.map((e) => (
-          <PackCard key={e.pack.id} {...e} currency={currency} />
+          <PackCard
+  key={e.pack.id}
+  pack={e.pack}
+  minCents={e.min}
+  maxCents={e.max}
+  evCents={e.ev}
+  live={e.live}
+  currency={currency}
+/>
         ))}
       </div>
 
