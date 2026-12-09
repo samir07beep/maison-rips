@@ -57,6 +57,7 @@ model Pack {
   priceCents    Int
   artKey        String
   rtp           Float      @default(0.6)
+  priceOverrideCents Int?
   rarityWeights String     @default("{}")
   active        Boolean    @default(true)
   items         PackItem[]

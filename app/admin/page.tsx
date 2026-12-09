@@ -6,7 +6,7 @@ import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
-import { adjustBalanceAction, dispatchAction, resetWeightsAction, seedAction, setPackEconomyAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
+import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, resetWeightsAction, seedAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
@@ -56,6 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="mt-1 text-[11px] text-white/45">47 pièces et 5 paquets, plus les comptes admin et client.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <form action={seedAction}><button className="btn btn-sm">Seeder si vide</button></form>
+        <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter des pièces</button></form>
           <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
         </div>
       </div>
@@ -106,6 +107,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <button className="btn btn-sm">Appliquer</button>
                   <button formAction={resetWeightsAction} className="pill">poids par défaut</button>
                 </div>
+              </form>
+              <form action={setPriceOverrideAction} className="mt-2 flex flex-wrap items-end gap-2 border-t border-white/10 pt-2">
+                <input type="hidden" name="packId" value={p.id} />
+                <label className="block">
+                  <span className="label">Prix forcé €</span>
+                  <input name="price" type="number" step="0.01" min="1" defaultValue={odds.forced ? (odds.priceCents / 100).toFixed(2) : ""} placeholder="auto" className="mt-1 w-24 px-2 py-1" />
+                </label>
+                <button className="btn btn-sm">Fixer</button>
+                <button formAction={clearPriceOverrideAction} className="pill">auto</button>
+                <span className={`pill ${odds.forced ? "border-gold/50 text-gold2" : ""}`}>{odds.forced ? "prix manuel" : `auto ${formatPrice(odds.autoPriceCents, currency)}`}</span>
               </form>
               <p className="mt-1.5 text-[10px] text-white/35">
                 Espérance {formatPrice(odds.expectedValueCents, currency)} · chance de dépasser {odds.payoutChancePct.toFixed(1)} %

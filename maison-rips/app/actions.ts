@@ -467,3 +467,57 @@ export async function topUpCatalogueAction() {
   revalidatePath("/paquets");
   redirect("/admin?seed=ok&p=42&k=0");
 }
+
+export async function seedProductsOnlyAction() {
+  await logAdmin("catalogue", "ajout de pièces");
+  const { FILLER } = await import("@/lib/filler");
+  const { EXTRA } = await import("@/lib/catalogue-extra");
+  const { rarityFor } = await import("@/lib/pricing");
+  const packs = await prisma.pack.findMany();
+  const byTier = new Map(packs.map((p) => [p.tier.trim().toLowerCase(), p.id]));
+
+  let n = 0;
+  for (const [slug, name, brand, cat, eur, stock] of [...EXTRA, ...FILLER]) {
+    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
+    const prod = await prisma.product.upsert({
+      where: { slug },
+      update: { name, priceCents: Math.round(eur * 100) },
+      create: {
+        slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
+        priceCents: Math.round(eur * 100), costCents: Math.round(eur * 100 * 0.62),
+        stock, imageKeys: "[]", brandId: b.id,
+      },
+    });
+    n++;
+    for (const [tier, min] of [["entrée", 0], ["signature", 0], ["icône", 90], ["élite", 400], ["royale", 1800]] as [string, number][]) {
+      const pid = byTier.get(tier);
+      if (!pid || eur < min) continue;
+      await prisma.packItem.upsert({
+        where: { packId_productId: { packId: pid, productId: prod.id } },
+        update: {}, create: { packId: pid, productId: prod.id, weight: 1 },
+      });
+    }
+  }
+  revalidatePath("/admin/catalogue");
+  redirect(`/admin/catalogue?import=${n}`);
+}
+
+export async function setPriceOverrideAction(formData: FormData) {
+  await logAdmin("prix forcé", String(formData.get("packId")));
+  const id = String(formData.get("packId"));
+  const raw = String(formData.get("price") || "").trim();
+  const cents = raw === "" ? null : Math.round(Number(raw) * 100);
+  await prisma.pack.update({
+    where: { id },
+    data: { priceOverrideCents: cents && cents > 0 ? cents : null },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/paquets");
+}
+
+export async function clearPriceOverrideAction(formData: FormData) {
+  await logAdmin("prix auto", String(formData.get("packId")));
+  await prisma.pack.update({ where: { id: String(formData.get("packId")) }, data: { priceOverrideCents: null } });
+  revalidatePath("/admin");
+  revalidatePath("/paquets");
+}
