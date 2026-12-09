@@ -7,7 +7,8 @@ import ProductImage from "@/components/ProductImage";
 
 export const metadata = { title: "Le marché" };
 
-export default async function MarketPage() {
+export default async function MarketPage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const { erreur } = await searchParams;
   const currency = await getCurrency();
   const listings = await prisma.listing.findMany({
     orderBy: { createdAt: "desc" },
@@ -21,6 +22,12 @@ export default async function MarketPage() {
       <p className="mt-2 max-w-xl text-[13px] text-white/50">
         Pièces libérées par d'autres clients. Chaque annonce porte son état et la valeur à laquelle elle a été tirée.
       </p>
+
+      {erreur === "solde" && (
+        <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">
+          Solde insuffisant. <a href="/portefeuille" className="underline">Recharger</a>.
+        </p>
+      )}
 
       {listings.length === 0 ? (
         <div className="mt-7 rounded-2xl border border-dashed border-white/20 p-10 text-center">

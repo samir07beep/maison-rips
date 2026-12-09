@@ -21,7 +21,9 @@ export default async function Home() {
     packs.map(async (p) => {
       const odds = await packOdds(p.id);
       const prices = odds.rows.map((r) => r.priceCents);
-      return { pack: p, min: Math.min(...prices), max: Math.max(...prices), ev: odds.expectedValueCents, live: odds.liveOutcomes };
+      const min = prices.length ? Math.min(...prices) : 0;
+      const max = prices.length ? Math.max(...prices) : 0;
+      return { pack: p, min, max, ev: odds.expectedValueCents, live: odds.liveOutcomes };
     })
   );
 

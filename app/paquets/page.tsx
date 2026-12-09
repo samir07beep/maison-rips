@@ -12,7 +12,9 @@ export default async function PacksPage() {
   const enriched = await Promise.all(packs.map(async (p) => {
     const odds = await packOdds(p.id);
     const prices = odds.rows.map((r) => r.priceCents);
-    return { pack: p, min: Math.min(...prices), max: Math.max(...prices), ev: odds.expectedValueCents, live: odds.liveOutcomes };
+    const min = prices.length ? Math.min(...prices) : 0;
+    const max = prices.length ? Math.max(...prices) : 0;
+    return { pack: p, min, max, ev: odds.expectedValueCents, live: odds.liveOutcomes };
   }));
 
   return (
@@ -26,7 +28,15 @@ export default async function PacksPage() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {enriched.map((e) => (
-          <PackCard key={e.pack.id} {...e} currency={currency} />
+          <PackCard
+            key={e.pack.id}
+            pack={e.pack}
+            minCents={e.min}
+            maxCents={e.max}
+            evCents={e.ev}
+            live={e.live}
+            currency={currency}
+          />
         ))}
       </div>
 

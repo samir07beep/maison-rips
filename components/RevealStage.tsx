@@ -58,7 +58,7 @@ export default function RevealStage(p: Props) {
           </div>
 
           {step === 3 && (
-            <div className="mt-5 animate-[fadeUp_.5s_ease-out] text-center">
+            <div className="mt-5 animate-fadeUp text-center">
               <p className="label-gold">Vous avez reçu</p>
               <p className="mt-1 text-[27px] font-extrabold tracking-[-.04em]">{formatPrice(p.product.priceCents, p.currency as never)}</p>
               <p className="mt-1 text-[10.5px] text-white/30">

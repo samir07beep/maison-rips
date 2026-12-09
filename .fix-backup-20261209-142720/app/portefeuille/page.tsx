@@ -1,0 +1,65 @@
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
+import { getCurrency } from "@/lib/currency";
+import { formatPrice, formatDate } from "@/lib/format";
+import { depositAction } from "@/app/actions";
+
+export const metadata = { title: "Portefeuille" };
+
+export default async function WalletPage() {
+  const user = await currentUser();
+  if (!user) redirect("/connexion");
+  const currency = await getCurrency();
+
+  const tx = await prisma.transaction.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 40 });
+
+  return (
+    <section className="mx-auto max-w-3xl px-5 py-11">
+      <span className="pill pill-gold">Solde de la maison</span>
+      <h1 className="mt-3 text-3xl font-extrabold tracking-[-.04em]">{formatPrice(user.balanceCents, currency)}</h1>
+      <p className="mt-1 text-[12px] text-white/40">Disponible. Crédits de rachat versés instantanément.</p>
+
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        {[100, 300, 750].map((a) => (
+          <form key={a} action={depositAction}>
+            <input type="hidden" name="amount" value={a} />
+            <button className="card w-full p-4 text-left transition hover:border-gold/40">
+              <p className="label">Recharger</p>
+              <p className="mt-1 text-lg font-bold">{formatPrice(a * 100, currency)}</p>
+            </button>
+          </form>
+        ))}
+      </div>
+
+      <form action={depositAction} className="card mt-3 p-4">
+        <p className="label mb-2">Montant libre</p>
+        <div className="flex gap-2">
+          <input name="amount" type="number" min={10} placeholder="Montant" />
+          <button className="btn">Ajouter</button>
+        </div>
+        <p className="mt-2 text-[10px] text-white/30">
+          Processeur simulé. En production : Stripe Payment Intents avec 3DS.
+        </p>
+      </form>
+
+      <div className="mt-8 border-t border-white/10 pt-5">
+        <div className="mb-2 flex justify-between">
+          <h2 className="h-display text-lg">Transactions</h2>
+          <span className="label">{tx.length} lignes</span>
+        </div>
+        {tx.map((t) => (
+          <div key={t.id} className="kv">
+            <div>
+              <p className="text-[12px]">{t.note}</p>
+              <p className="label">{formatDate(t.createdAt)}</p>
+            </div>
+            <span className={t.type === "CREDIT" ? "text-emerald-400" : ""}>
+              {t.type === "CREDIT" ? "+" : "−"}{formatPrice(t.amountCents, currency)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
