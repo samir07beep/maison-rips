@@ -436,3 +436,34 @@ export async function deleteUserAction(formData: FormData) {
   ]);
   revalidatePath("/admin/utilisateurs");
 }
+
+export async function topUpCatalogueAction() {
+  await logAdmin("catalogue complété", "petites pièces");
+  const { FILLER } = await import("@/lib/filler");
+  const { rarityFor } = await import("@/lib/pricing");
+  const packs = await prisma.pack.findMany({ where: { slug: { in: ["essentiel", "signature", "icone"] } } });
+
+  for (const [slug, name, brand, cat, eur, stock] of FILLER) {
+    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
+    const prod = await prisma.product.upsert({
+      where: { slug },
+      update: { stock: { increment: 5 } },
+      create: {
+        slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
+        priceCents: Math.round(eur * 100), costCents: Math.round(eur * 100 * 0.62),
+        stock, imageKeys: "[]", brandId: b.id,
+      },
+    });
+    for (const pk of packs) {
+      if (pk.slug === "icone" && eur < 90) continue;
+      await prisma.packItem.upsert({
+        where: { packId_productId: { packId: pk.id, productId: prod.id } },
+        update: {},
+        create: { packId: pk.id, productId: prod.id, weight: 1 },
+      });
+    }
+  }
+  revalidatePath("/admin");
+  revalidatePath("/paquets");
+  redirect("/admin?seed=ok&p=42&k=0");
+}

@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import type { PrismaClient } from "@prisma/client";
+import { FILLER } from "../lib/filler";
 
 const IMG: Record<string, string[]> = {
   sac: ["1584917865442-de89df76afd3","1548036328-c9fa89d128fa","1594223274512-ad4803739b7c","1591561954557-26941169b49e","1566150905458-1bf1fc113f0d","1601924994987-69e26d50dc26","1590874103328-eac38a683ce7"],
