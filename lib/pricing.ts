@@ -1,5 +1,5 @@
 export const MIN_PRICE_CENTS = 500;
-export const DEFAULT_RTP = 0.6;
+export const DEFAULT_RTP = 0.4;
 
 export const RARITY_ORDER = ["COMMUN", "PEU_COMMUN", "RARE", "EPIQUE", "LEGENDAIRE", "MYTHIQUE"] as const;
 

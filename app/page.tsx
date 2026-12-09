@@ -39,12 +39,12 @@ export default async function Home() {
           </div>
         </div>
         <div className="relative z-10 w-full px-5 pb-9 pt-8">
-          <span className="pill pill-gold">Allocation d'hiver · 2026</span>
+          <span className="pill pill-gold">Cinq paliers · marge publiée</span>
           <h1 className="h-display mt-3 text-[46px] sm:text-[58px]">
-            Luxe.<span className="h-serif block text-gold2">Dévoilé.</span>
+            Sceau.<span className="h-serif block text-gold2">Ouvert.</span>
           </h1>
           <p className="mt-3 max-w-sm text-[12.5px] text-white/70">
-            Découvrez des pièces de créateurs emblématiques. Une révélation à la fois.
+            Des enveloppes closes sur des pièces de créateurs. Prix calculé, cotes publiées, tirage serveur.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/paquets" className="btn">Explorer les collections</Link>
