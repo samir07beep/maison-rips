@@ -6,7 +6,7 @@ import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
-import { adjustBalanceAction, dispatchAction, seedAction, setPackEconomyAction, toggleRoleAction, toggleSuspendAction, updateStockAction } from "@/app/actions";
+import { adjustBalanceAction, dispatchAction, resetWeightsAction, seedAction, setPackEconomyAction, toggleRoleAction, toggleSuspendAction, updateStockAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
