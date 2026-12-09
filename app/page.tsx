@@ -20,22 +20,27 @@ export default async function Home() {
   const enriched = await Promise.all(
     packs.map(async (p) => {
       const odds = await packOdds(p.id);
-      const prices = odds.rows.map((r) => r.priceCents);
-      const min = prices.length ? Math.min(...prices) : 0;
-      const max = prices.length ? Math.max(...prices) : 0;
-      return { pack: p, min, max, ev: odds.expectedValueCents, live: odds.liveOutcomes };
+      return {
+        pack: p,
+        priceCents: odds.priceCents,
+        evCents: odds.expectedValueCents,
+        payoutChancePct: odds.payoutChancePct,
+        jackpotRarity: odds.jackpot?.rarity ?? null,
+        jackpotCents: odds.jackpot?.priceCents ?? 0,
+        live: odds.liveOutcomes,
+      };
     })
   );
 
   return (
     <>
-      <section className="relative flex min-h-[520px] items-end overflow-hidden">
+      <section className="relative flex min-h-[540px] items-end overflow-hidden">
         <ProductImage srcs={HERO.map((h) => unsplash(h, 1400))} alt="" brand="MR" className="absolute inset-0" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,9,8,.55),rgba(10,9,8,.18)_32%,rgba(10,9,8,.75)_74%,rgba(10,9,8,.99))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,9,8,.6),rgba(10,9,8,.2)_32%,rgba(10,9,8,.8)_74%,rgba(10,9,8,.99))]" />
         <div className="absolute right-4 top-4 z-10 flex flex-col items-end gap-2">
           <div className="card rounded-xl px-3 py-2 text-right backdrop-blur">
             <p className="text-sm font-extrabold">100 %</p>
-            <p className="text-[7px] uppercase tracking-[.18em] text-white/35">Probabilités publiées</p>
+            <p className="text-[7px] uppercase tracking-[.18em] text-white/35">Cotes publiées</p>
           </div>
         </div>
         <div className="relative z-10 w-full px-5 pb-9 pt-8">
@@ -47,7 +52,7 @@ export default async function Home() {
             Des enveloppes closes sur des pièces de créateurs. Prix calculé, cotes publiées, tirage serveur.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/paquets" className="btn">Explorer les collections</Link>
+            <Link href="/paquets" className="btn">Voir les paliers</Link>
             <Link href="/fonctionnement" className="btn btn-ghost">Comment ça marche</Link>
           </div>
         </div>
@@ -56,14 +61,24 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 py-11">
         <div className="mb-5 flex items-end justify-between border-b border-white/10 pb-3">
           <div>
-            <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">01 — Allocations scellées</p>
-            <h2 className="h-display mt-1.5 text-2xl">Paquets <span className="h-serif">en vedette</span></h2>
+            <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">01 — Enveloppes closes</p>
+            <h2 className="h-display mt-1.5 text-2xl">Paliers <span className="h-serif">en vedette</span></h2>
           </div>
           <Link href="/paquets" className="label hover:text-gold">Voir les cinq</Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {enriched.map((e) => (
-            <PackCard key={e.pack.id} pack={e.pack} minCents={e.min} maxCents={e.max} evCents={e.ev} live={e.live} currency={currency} />
+            <PackCard
+              key={e.pack.id}
+              pack={e.pack}
+              priceCents={e.priceCents}
+              evCents={e.evCents}
+              payoutChancePct={e.payoutChancePct}
+              jackpotRarity={e.jackpotRarity}
+              jackpotCents={e.jackpotCents}
+              live={e.live}
+              currency={currency}
+            />
           ))}
         </div>
       </section>
@@ -71,7 +86,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 py-11">
         <div className="mb-5 border-b border-white/10 pb-3">
           <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">02 — Dernières révélations</p>
-          <h2 className="h-display mt-1.5 text-2xl">Dernières <span className="h-serif">révélations</span></h2>
+          <h2 className="h-display mt-1.5 text-2xl">Sorties du <span className="h-serif">coffre</span></h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {recent.map((it) => (
@@ -112,7 +127,7 @@ export default async function Home() {
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             ["01", "Créditer le portefeuille", "Carte ou virement. Solde tenu en EUR, USD ou CAD."],
-            ["02", "Choisir un paquet", "Chaque paquet publie ses issues et leurs probabilités."],
+            ["02", "Choisir un paquet", "Chaque palier publie ses issues et leurs probabilités."],
             ["03", "Ouvrir le paquet", "Tirage côté serveur, stock décrémenté dans la même transaction."],
             ["04", "Conserver, revendre, mettre en vente ou expédier", "Courrier assuré, ou crédit immédiat au taux de rachat annoncé."],
           ].map(([n, t, d]) => (
