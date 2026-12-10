@@ -64,6 +64,7 @@ async function ensureBrands(prisma: PrismaClient, rows: Row[]) {
   return map;
 }
 
+const MAX_BY_BOX: Record<string, number> = { "daily-essentials": 100 };
 const CATEGORIES_BY_BOX: Record<string, string[]> = {
   "rivals": ["Cartes"],
   "bland": ["Accessoires", "Accessoire"],
@@ -107,7 +108,7 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
     // Explicit slug lists win for narrow themes such as Minecraft; all other boxes
     // require an explicit category allowlist. No unfiltered "all products" fallback.
     const eligible = rows.filter((r) =>
-      r.eur >= floor && (allowedSlugs !== undefined
+      r.eur >= floor && r.eur <= (MAX_BY_BOX[box.slug] ?? Number.POSITIVE_INFINITY) && (allowedSlugs !== undefined
         ? allowedSlugs.includes(r.slug)
         : allowedCategories.includes(r.category))
     );
@@ -138,6 +139,18 @@ async function syncExistingPacks(prisma: PrismaClient) {
       data: { priceCents, priceOverrideCents: null, artKey: `/box-art/${pack.slug}.svg` },
     });
   }
+}
+
+/** Synchronise uniquement les affectations box/produits, sans modifier prix, images, stocks ou comptes. */
+export async function syncBoxMemberships(prisma: PrismaClient) {
+  const [products, packs] = await Promise.all([
+    prisma.product.findMany({ select: { id: true, slug: true, priceCents: true, category: true } }),
+    prisma.pack.findMany({ select: { id: true, slug: true } }),
+  ]);
+  const rows = products.map((p) => ({ slug: p.slug, id: p.id, eur: p.priceCents / 100, category: p.category }));
+  const packIds = new Map(packs.map((p) => [p.slug, p.id]));
+  await ensureMembership(prisma, rows, packIds);
+  return { products: products.length, boxes: BOXES.length, activeBoxes: await prisma.pack.count({ where: { active: true } }) };
 }
 
 /** Ajoute le catalogue complet sans toucher aux comptes ni aux commandes. */
