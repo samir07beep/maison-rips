@@ -91,6 +91,11 @@ const PACKS = [
 ];
 
 async function main() {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error("Set ADMIN_EMAIL and a unique ADMIN_PASSWORD (12+ characters) before running the destructive seed.");
+  }
   console.log("Nettoyage…");
   await prisma.shipment.deleteMany();
   await prisma.listing.deleteMany();
@@ -105,21 +110,11 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
-      email: "admin@maison-rips.fr",
-      name: "Bureau",
-      passwordHash: hash("maison-rips"),
+      email: adminEmail,
+      name: process.env.ADMIN_NAME?.trim() || "Administrateur",
+      passwordHash: hash(adminPassword),
       role: "ADMIN",
-      balanceCents: 500000,
-    },
-  });
-
-  const client = await prisma.user.create({
-    data: {
-      email: "client@maison-rips.fr",
-      name: "Camille Aubert",
-      passwordHash: hash("demonstration"),
-      balanceCents: 60000,
-      transactions: { create: { type: "CREDIT", amountCents: 60000, note: "Crédit de bienvenue" } },
+      balanceCents: 0,
     },
   });
 
@@ -167,8 +162,7 @@ async function main() {
   }
 
   console.log(`✓ ${PRODUCTS.length} pièces, ${PACKS.length} paquets.`);
-  console.log("  Admin : admin@maison-rips.fr / maison-rips");
-  console.log(`  Client : client@maison-rips.fr / demonstration`);
+  console.log(`  Administrateur créé : ${admin.email}`);
 }
 
 main().finally(() => prisma.$disconnect());
