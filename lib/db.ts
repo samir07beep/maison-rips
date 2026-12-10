@@ -5,7 +5,7 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function datasourceUrl() {
   // Runtime should use the provider's pooled URL. Keep DATABASE_URL as a
   // backwards-compatible fallback for local development and one-off CLI work.
-  const url = process.env.DATABASE_POOL_URL ?? process.env.DATABASE_URL ?? "";
+  const url = process.env.DATABASE_POOL_URL ?? process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL ?? "";
   if (!url.startsWith("postgres")) return url || undefined;
 
   const u = new URL(url);
