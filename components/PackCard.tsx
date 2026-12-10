@@ -22,7 +22,7 @@ export default function PackCard({ pack, category, priceCents, evCents, payoutCh
       <Link href={`/paquets/${pack.slug}`} className="relative block overflow-hidden">
         <div className="relative grid aspect-[1.18/1] place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,rgba(139,92,246,.24),transparent_58%),linear-gradient(145deg,#20172f,#111118_65%)]">
           <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,.05),transparent_45%,rgba(56,189,248,.06))]" />
-          <img src={boxArt(pack.artKey)} alt="" className="absolute inset-0 h-full w-full object-contain p-5 drop-shadow-[0_24px_28px_rgba(0,0,0,.65)] transition duration-700 group-hover:scale-110 group-hover:-rotate-2" />
+          <img src={boxArt(pack.artKey, 700, pack.slug)} alt="" className="absolute inset-0 h-full w-full object-contain p-5 drop-shadow-[0_24px_28px_rgba(0,0,0,.65)] transition duration-700 group-hover:scale-110 group-hover:-rotate-2" />
           <span className="absolute left-3 top-3 rounded-full border border-violet-300/30 bg-black/35 px-2.5 py-1 text-[7px] font-black uppercase tracking-[.17em] text-violet-200 backdrop-blur">{pack.tier}</span>
           {jackpotRarity && <span className={`absolute right-3 top-3 rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[7px] font-black uppercase tracking-[.15em] backdrop-blur ${RARITY_CLASS[jackpotRarity] ?? "text-white"}`}>{RARITY_LABEL[jackpotRarity] ?? jackpotRarity}</span>}
           <div className="absolute bottom-3 left-3 rounded-xl border border-white/10 bg-black/45 px-3 py-2 backdrop-blur">
