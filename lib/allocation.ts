@@ -1,7 +1,7 @@
 import "server-only";
 import type { Pack, PackItem, Product, Brand } from "@prisma/client";
 import { prisma } from "./db";
-import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS } from "./pricing";
+import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS, DEFAULT_RTP } from "./pricing";
 import { PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "./hypedrop-clone";
 
 export async function allocate(packId: string) {
@@ -78,14 +78,18 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
     ? live.reduce((a, l, i) => a + (weights[i] / total) * l.product.priceCents, 0)
     : 0;
 
-  const calculatedPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
+  const configuredRtp = pack?.rtp ?? DEFAULT_RTP;
+  const safeRtp = Number.isFinite(configuredRtp) && configuredRtp > 0 ? Math.min(configuredRtp, DEFAULT_RTP) : DEFAULT_RTP;
+  const calculatedPriceCents = priceFromEv(expectedValueCents, safeRtp);
+  // Enforce the 90% expected house margin even when a legacy/configured price or manual override is lower.
+  const minimumSafePriceCents = Math.max(MIN_PRICE_CENTS, Math.ceil(expectedValueCents / DEFAULT_RTP));
   const tierPrices: Record<string, number> = { "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999 };
   const configuredPriceCents = pack
     ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? tierPrices[pack.tier.trim().toLowerCase()])
     : undefined;
   const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
-  const autoPriceCents = configuredPriceCents ?? Math.max(599, calculatedPriceCents);
-  const priceCents = validOverride ?? autoPriceCents;
+  const autoPriceCents = Math.max(minimumSafePriceCents, configuredPriceCents ?? Math.max(599, calculatedPriceCents));
+  const priceCents = Math.max(minimumSafePriceCents, validOverride ?? autoPriceCents);
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
   const payoutChancePct = sorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
 
@@ -95,7 +99,7 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
     priceCents,
     autoPriceCents,
     forced: validOverride != null,
-    rtp: (pack?.rtp ?? 0.6) * 100,
+    rtp: safeRtp * 100,
     marginPct: marginPct(priceCents, expectedValueCents),
     payoutChancePct,
     jackpot: sorted[0] ?? null,
