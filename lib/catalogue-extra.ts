@@ -1,5 +1,5 @@
 /** Pièces ajoutées : noms exacts pour que le résolveur trouve la page officielle. */
-export const EXTRA: [string, string, string, string, number, number, string | null?][] = [
+export const EXTRA: [string, string, string, string, number, number, (string | null)?][] = [
   ["casquette-9forty-yankees","Casquette 9FORTY New York Yankees","New Era","Accessoires",38,40],
   ["casquette-trucker","Casquette trucker mesh","Carhartt","Accessoires",45,35],
   ["bonnet-cote-brode","Bonnet côtelé brodé","Carhartt","Accessoires",39,38],
