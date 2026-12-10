@@ -109,7 +109,7 @@ let overrides = {};
 try { overrides = JSON.parse(await fs.readFile(OVERRIDE, "utf8")); } catch {}
 
 function runtimeDatabaseUrl() {
-  const raw = process.env.DATABASE_POOL_URL || process.env.DATABASE_URL;
+  const raw = process.env.DATABASE_POOL_URL || process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
   if (!raw || !raw.startsWith("postgres")) return raw;
   const url = new URL(raw);
   if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "1");
