@@ -103,6 +103,11 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
 
 /** Ajoute le catalogue complet sans toucher aux comptes ni aux commandes. */
 export async function runTopUp(prisma: PrismaClient) {
+  // Disable the legacy demo login without deleting any account history.
+  await prisma.user.updateMany({
+    where: { email: "client@maison-rips.fr" },
+    data: { suspended: true, balanceCents: 0, passwordHash: hash(crypto.randomBytes(48).toString("hex")) },
+  });
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
@@ -129,6 +134,11 @@ export async function runTopUp(prisma: PrismaClient) {
 
 /** Reconstruction complète : efface tout et recrée. */
 export async function runSeed(prisma: PrismaClient) {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error("Set ADMIN_EMAIL and a unique ADMIN_PASSWORD (12+ characters) before running the destructive full seed.");
+  }
   await prisma.shipment.deleteMany();
   await prisma.listing.deleteMany();
   await prisma.item.deleteMany();
@@ -141,14 +151,7 @@ export async function runSeed(prisma: PrismaClient) {
   await prisma.user.deleteMany();
 
   const admin = await prisma.user.create({
-    data: { email: "admin@maison-rips.fr", name: "Bureau", passwordHash: hash("maison-rips"), role: "ADMIN", balanceCents: 500000 },
-  });
-
-  await prisma.user.create({
-    data: {
-      email: "client@maison-rips.fr", name: "Camille Aubert", passwordHash: hash("demonstration"), balanceCents: 60000,
-      transactions: { create: { type: "CREDIT", amountCents: 60000, note: "Crédit de bienvenue" } },
-    },
+    data: { email: adminEmail, name: process.env.ADMIN_NAME?.trim() || "Administrateur", passwordHash: hash(adminPassword), role: "ADMIN", balanceCents: 0 },
   });
 
   const rows = allRows();
