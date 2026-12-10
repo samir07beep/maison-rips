@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 ROOT="$(pwd)"
+
 for T in "." "maison-rips"; do
   [ -f "$ROOT/$T/package.json" ] || continue
   ( cd "$ROOT/$T"
@@ -9,7 +10,6 @@ for T in "." "maison-rips"; do
 
 w lib/i18n.ts <<'F_EOF'
 export type Locale = "fr" | "en";
-export const LOCALES: Locale[] = ["fr", "en"];
 type Dict = Record<string, string>;
 
 const fr: Dict = {
@@ -96,6 +96,7 @@ const fr: Dict = {
   "prod.doc": "Documentation", "prod.d1t": "Rapport d'état", "prod.d1d": "Noté et photographié avant scellage.",
   "prod.d2t": "Provenance", "prod.d2d": "Facture ou trace de revente vérifiée.",
   "prod.d3t": "Authentification", "prod.d3d": "Numéro de série et matière contrôlés.",
+  "prod.tier1": "Exception", "prod.tier2": "Rare", "prod.tier3": "Notable", "prod.tier4": "Cœur",
   "col.tag": "Coffre privé", "col.t1": "Ma", "col.t2": "collection", "col.n": "pièce(s) détenue(s)",
   "col.value": "Valorisation", "col.empty": "Le coffre est vide", "col.cta": "Explorer les box",
   "col.keep": "Revendre", "col.list": "Vendre", "col.ship": "Expédier",
@@ -196,6 +197,7 @@ const en: Dict = {
   "prod.doc": "Documentation", "prod.d1t": "Condition report", "prod.d1d": "Graded and shot before sealing.",
   "prod.d2t": "Provenance", "prod.d2d": "Invoice or verified resale trail.",
   "prod.d3t": "Authentication", "prod.d3d": "Serial and material checked.",
+  "prod.tier1": "Exception", "prod.tier2": "Rare", "prod.tier3": "Notable", "prod.tier4": "Core",
   "col.tag": "Private vault", "col.t1": "My", "col.t2": "collection", "col.n": "piece(s) held",
   "col.value": "Valuation", "col.empty": "The vault is empty", "col.cta": "Explore the boxes",
   "col.keep": "Sell back", "col.list": "List", "col.ship": "Ship",
@@ -234,6 +236,21 @@ export async function getT() {
 }
 F_EOF
 
+w lib/boxart.ts <<'F_EOF'
+const CDN = "https://imgix.hypedrop.com/";
+const BOX: Record<string, string> = {
+  acc: "HypeDrop_GREAT-EGGSPECTATIONS.png",
+  pret: "images/HypeDrop_Setup%20booster_Box_Design_Export.png",
+  sac: "images/boxes/HypeDrop_SNOW.png",
+  montre: "HypeDrop_Box_Bland_Export.png",
+  default: "HypeDrop_Minecraft.png",
+};
+
+export function boxArt(key: string, w = 700) {
+  return `${CDN}${BOX[key] ?? BOX.default}?auto=format&w=${w}`;
+}
+F_EOF
+
 w components/LangSwitch.tsx <<'F_EOF'
 "use client";
 import { setLocaleAction } from "@/app/actions";
@@ -269,4 +286,4 @@ export async function setCurrencyAction''', 1)
 PY
   )
 done
-echo "  ✓ socle i18n"
+echo "  ✓ socle"
