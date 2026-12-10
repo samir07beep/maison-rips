@@ -11,6 +11,7 @@ import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
 import { repairOfficialProductImages } from "@/lib/official-product-images";
+import { addMissingCatalogueProducts } from "@/lib/catalogue-import";
 
 const EUR = (c: number) => c;
 
@@ -489,8 +490,8 @@ export async function syncBoxMembershipsAction() {
 }
 
 export async function seedProductsOnlyAction() {
-  await logAdmin("catalogue", "ajout de pièces");
-  const r = await runTopUp(prisma);
+  await logAdmin("catalogue", "ajout non destructif des pièces manquantes");
+  const r = await addMissingCatalogueProducts(prisma);
   revalidatePath("/", "layout");
   redirect(`/admin/catalogue?import=${r.products}`);
 }
