@@ -39,50 +39,73 @@ async function fetchText(url: string, timeout = 9000): Promise<{url:string; text
 
 function decodeTarget(raw: string) {
   try {
-    const parsed = new URL(raw.replace(/&amp;/g,"&"), "https://duckduckgo.com");
-    const target = parsed.searchParams.get("uddg") || parsed.searchParams.get("url");
-    return target || parsed.toString();
+    const decoded = raw.replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/");
+    const parsed = new URL(decoded, "https://www.google.com");
+    const target = parsed.searchParams.get("uddg")
+      || parsed.searchParams.get("url")
+      || parsed.searchParams.get("q");
+    if (target && /^https?:\/\//i.test(target)) return target;
+    return parsed.toString();
   } catch { return ""; }
-}
-function officialHost(url: string, domains: string[]) {
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    return domains.some((domain) => host === domain || host.endsWith("." + domain));
-  } catch { return false; }
 }
 function resultLinks(html: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (raw: string) => {
     const url = decodeTarget(raw);
-    if (/^https?:\/\//i.test(url) && !seen.has(url)) { seen.add(url); out.push(url); }
+    if (!/^https?:\/\//i.test(url)) return;
+    try {
+      const parsed = new URL(url);
+      if (["google.com", "www.google.com", "bing.com", "www.bing.com", "duckduckgo.com", "html.duckduckgo.com"].includes(parsed.hostname)) return;
+      if (!seen.has(url)) { seen.add(url); out.push(url); }
+    } catch {}
   };
-  // Bing marks the containing list item, not the anchor itself.
-  for (const block of html.matchAll(/<li\b[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>([\s\S]*?)<\/li>/gi)) {
-    const link = block[1].match(/<a\b[^>]*href=["']([^"'#]+)["']/i);
-    if (link) add(link[1]);
-  }
-  // DuckDuckGo marks the result anchor; accept either attribute order.
-  for (const match of html.matchAll(/<a\b([^>]*?)href=["']([^"'#]+)["']([^>]*)>([\s\S]*?)<\/a>/gi)) {
+  // Parse all anchors instead of depending on search-engine-specific class names.
+  for (const match of html.matchAll(/<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>/gi)) {
     const attrs = match[1] + " " + match[3];
-    if (/result__a|result-link|product/i.test(attrs)) add(match[2]);
+    const href = match[2];
+    if (/^https?:\/\//i.test(href) || /uddg=|\/url\?|result|b_algo|product/i.test(attrs + " " + href)) add(href);
   }
+  // Bing can expose result URLs in escaped JSON-like payloads.
+  for (const match of html.matchAll(/https?:\\?\/\\?\/[^"'<>\\\s]+/gi)) add(match[0].replace(/\\\//g, "/").replace(/&amp;/g, "&"));
   return out;
 }
 function pageImage(html: string, base: string): string | null {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
   const candidates: string[] = [];
-  const patterns = [
-    /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/ig,
-    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/ig,
-    /<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']/ig,
-    /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["']/ig,
-    /"image"\s*:\s*"(https?:\\?\/\\?\/[^"]+)"/ig,
-  ];
-  for (const pattern of patterns) for (const m of html.matchAll(pattern)) candidates.push(m[1].replace(/\\\//g,"/").replace(/&amp;/g,"&"));
+  const attr = (tag: string, key: string) => {
+    const m = tag.match(new RegExp("\\b" + key + "\\s*=\\s*([\"'])(.*?)\\1", "i"));
+    return m?.[2]?.replace(/&amp;/g, "&") || "";
+  };
+  for (const tag of tags) {
+    const property = (attr(tag, "property") || attr(tag, "name")).toLowerCase();
+    if (["og:image", "og:image:secure_url", "twitter:image", "twitter:image:src"].includes(property)) {
+      const value = attr(tag, "content");
+      if (value) candidates.push(value);
+    }
+  }
+  // Product structured data is more reliable than generic page thumbnails.
+  for (const block of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const parsed = JSON.parse(block[1].trim());
+      const visit = (value: unknown) => {
+        if (!value || typeof value !== "object") return;
+        if (Array.isArray(value)) { value.forEach(visit); return; }
+        const obj = value as Record<string, unknown>;
+        const image = obj.image;
+        if (typeof image === "string") candidates.push(image);
+        else if (Array.isArray(image)) image.forEach((v) => { if (typeof v === "string") candidates.push(v); else visit(v); });
+        else if (image && typeof image === "object") visit(image);
+        if (obj["@graph"]) visit(obj["@graph"]);
+        if (obj.itemListElement) visit(obj.itemListElement);
+      };
+      visit(parsed);
+    } catch {}
+  }
   for (const raw of candidates) {
     try {
       const u = new URL(raw, base);
-      if (u.protocol === "https:" && !/logo|sprite|placeholder|favicon|icon/i.test(u.pathname)) return u.toString();
+      if (u.protocol === "https:" && !/logo|sprite|placeholder|favicon|icon|store_locator/i.test(u.pathname)) return u.toString();
     } catch {}
   }
   return null;
@@ -102,8 +125,9 @@ async function findOfficialImage(brand: string, name: string, slug: string): Pro
   const queries = domains.map((domain) => `${brand} ${name} site:${domain}`);
   // Try Bing and DuckDuckGo; only accept result URLs on the brand's official domains.
   const searches = await Promise.all([
-    ...queries.map((q) => fetchText("https://www.bing.com/search?q=" + encodeURIComponent(q), 9000)),
-    ...queries.map((q) => fetchText("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), 9000)),
+    ...queries.map((q) => fetchText("https://www.bing.com/search?q=" + encodeURIComponent(q), 12000)),
+    ...queries.map((q) => fetchText("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), 12000)),
+    ...queries.map((q) => fetchText("https://www.google.com/search?q=" + encodeURIComponent(q), 12000)),
   ]);
   const candidates = [...new Set(searches.flatMap((s) => s ? resultLinks(s.text) : []).filter((u) => officialHost(u, domains)))].slice(0, 3);
   const pages = await Promise.all(candidates.map((url) => fetchText(url, 7000)));
