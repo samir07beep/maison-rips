@@ -42,10 +42,7 @@ function picker() {
   return (slug: string, img: string | null) => {
     const own = localFile(slug);
     if (img) return JSON.stringify(own ? [own, img] : [img]);
-    const pool = IMG.acc;
-    const out = [0, 1, 2].map((i) => pool[(cursor + i) % pool.length]);
-    cursor += 3;
-    return JSON.stringify(own ? [own, ...out] : out);
+    return JSON.stringify(own ? [own] : []);
   };
 }
 
@@ -114,7 +111,7 @@ export async function runTopUp(prisma: PrismaClient) {
     const imageKeys = img(slug, url);
     const p = await prisma.product.upsert({
       where: { slug },
-      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur) },
+      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys },
       create: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
