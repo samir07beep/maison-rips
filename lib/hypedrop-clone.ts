@@ -46,7 +46,6 @@ export const PRODUCT_SLUGS_BY_BOX: Record<string, string[]> = {
   "collector-club": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg", "charizard-ex-super-premium"],
   "tcg-collectors": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "charizard-ex-super-premium"],
   "tech-gaming": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
-  "tech-vault": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
   "tech-vault": ["playstation-5-pro", "logitech-g923", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
 };
 
