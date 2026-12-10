@@ -4,7 +4,7 @@ Plateforme de paquets mystère de luxe — Next.js 15, TypeScript, Tailwind, Pri
 
 ## Déploiement
 
-La commande `npm run build` génère Prisma Client puis compile Next.js. Elle ne modifie plus la base de données et ne lance pas le seed pendant le build. Avant le premier déploiement, initialisez la base séparément avec `npx prisma db push` puis `npm run db:seed`. `DATABASE_URL` est utilisée pour les connexions applicatives et les commandes Prisma. Si votre hébergeur fournit une URL poolée, utilisez une URL PostgreSQL directe pour `DATABASE_URL` pendant les commandes de schéma. Ne commitez jamais vos identifiants de base de données.
+La commande `npm run build` génère Prisma Client puis compile Next.js. Elle ne modifie plus la base de données et ne lance pas le seed pendant le build. Avant le premier déploiement, initialisez la base séparément avec `npx prisma db push` puis `npm run db:seed`. `DATABASE_URL` reste l’URL PostgreSQL directe utilisée par les commandes Prisma. En production Vercel, configurez aussi `DATABASE_POOL_URL` avec l’URL de connexion poolée fournie par votre hébergeur : l’application privilégie cette URL au runtime. Ne configurez pas l’utilisateur de migration (`prisma_migration`) comme compte de trafic applicatif si votre fournisseur fournit un compte runtime/pooler distinct. Pour un pooler PgBouncer en mode transaction, ajoutez `DATABASE_POOLER_PGBOUNCER=true`. Gardez `connection_limit=1` par instance serverless. Définissez ces variables pour Production et Preview, puis redéployez. Ne commitez jamais vos identifiants de base de données.
 
 ## Démarrage
 
