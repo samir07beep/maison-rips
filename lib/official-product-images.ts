@@ -26,7 +26,7 @@ const STOP = new Set(["the","and","de","la","le","les","des","du","en","avec","p
 const UA = "Mozilla/5.0 (compatible; MaisonRipsCatalogueBot/1.0)";
 const tokens = (name: string) => name.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
 
-async function fetchText(url: string, timeout = 9000): Promise<{url:string; text:string} | null> {
+async function fetchText(url: string, timeout = 7000): Promise<{url:string; text:string} | null> {
   try {
     const response = await fetch(url, {
       headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,image/*,*/*", "accept-language": "fr-FR,fr;q=0.9,en;q=0.8" },
@@ -57,13 +57,13 @@ function officialHost(url: string, domain: string) {
 async function findOfficialImage(brand: string, name: string): Promise<string | null> {
   const domain = DOMAINS[brand];
   if (!domain) return null;
-  const search = await fetchText("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(`${brand} ${name} site:${domain}`), 10000);
+  const search = await fetchText("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(`${brand} ${name} site:${domain}`), 8000);
   if (!search) return null;
   const candidates = [...search.text.matchAll(/<a[^>]+class=["']result__a["'][^>]+href=["']([^"']+)["']/gi)]
     .map((m) => unwrap(m[1]))
     .filter((url) => officialHost(url, domain));
   const nameTokens = tokens(name);
-  for (const pageUrl of candidates.slice(0, 4)) {
+  for (const pageUrl of candidates.slice(0, 2)) {
     const page = await fetchText(pageUrl);
     if (!page) continue;
     const lower = page.text.toLowerCase();
