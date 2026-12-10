@@ -23,6 +23,9 @@ export const BOXES = [
   { slug: "collector-club", name: "Collector Club", tier: "Icône", category: "Collectibles", categories: ["Cartes", "Figurines", "Goodies"], tagline: "Cartes à collectionner, figurines et objets de collection.", artKey: "/boxes/collectibles.svg", rtp: 0.39 },
   { slug: "daily-essentials", name: "Daily Essentials", tier: "Entrée", category: "Accessoires", categories: ["Accessoires", "Accessoire"], tagline: "Petits accessoires et essentiels du quotidien.", artKey: "/boxes/accessories.svg", rtp: 0.48 },
   { slug: "lifestyle-edit", name: "Lifestyle Edit", tier: "Signature", category: "Lifestyle", categories: ["Snack", "Vêtement", "Prêt-à-porter", "Goodies"], tagline: "Objets lifestyle, vêtements et idées cadeaux.", artKey: "/boxes/lifestyle.svg", rtp: 0.43 },
+  { slug: "tech-vault", name: "Tech Vault", tier: "Icône", category: "Tech & gaming", categories: ["Jeu", "Goodies", "Accessoire"], tagline: "Sélection gaming et accessoires technologiques.", artKey: "/box-art/tech-vault.svg", rtp: 0.38 },
+  { slug: "street-culture", name: "Street Culture", tier: "Signature", category: "Streetwear", categories: ["Vêtement", "Prêt-à-porter", "Accessoires", "Goodies"], tagline: "Pièces streetwear et essentiels urbains.", artKey: "/box-art/street-culture.svg", rtp: 0.42 },
+  { slug: "tcg-collectors", name: "TCG Collectors", tier: "Icône", category: "Cartes & collectibles", categories: ["Cartes", "Figurines", "Goodies"], tagline: "Cartes à collectionner et objets collectors.", artKey: "/box-art/tcg-collectors.svg", rtp: 0.38 },
 ];
 
 
@@ -34,7 +37,7 @@ export const PRICE_BY_BOX_CENTS: Record<string, number> = {
   "snow": 7999, "great-eggspectations": 8999,
   "sneaker-culture": 1499, "streetwear-drop": 1899, "timepieces": 6999,
   "leather-atelier": 10999, "fine-jewels": 16999, "tech-gaming": 2999,
-  "collector-club": 3999, "daily-essentials": 799, "lifestyle-edit": 2499,
+  "collector-club": 3999, "daily-essentials": 799, "lifestyle-edit": 2499,\n  "tech-vault": 4999, "street-culture": 1899, "tcg-collectors": 3999,
 };
 
 /** Anciennes collections conservées en base : artwork et prix uniques. */
