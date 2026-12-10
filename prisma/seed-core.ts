@@ -4,7 +4,7 @@ import path from "path";
 import type { PrismaClient } from "@prisma/client";
 import { FILLER } from "../lib/filler";
 import { EXTRA } from "../lib/catalogue-extra";
-import { BOXES, ITEMS, MIN_BY_BOX, PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "../lib/hypedrop-clone";
+import { BOXES, ITEMS, MIN_BY_BOX, PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS, PRODUCT_SLUGS_BY_BOX } from "../lib/hypedrop-clone";
 import { DEFAULT_WEIGHTS, rarityFor } from "../lib/pricing";
 
 const IMG: Record<string, string[]> = {
@@ -64,7 +64,20 @@ async function ensureBrands(prisma: PrismaClient, rows: Row[]) {
   return map;
 }
 
-const PRICE_BY_TIER: Record<string, number> = {
+const CATEGORIES_BY_BOX: Record<string, string[]> = {
+  "rivals": ["Cartes"],
+  "bland": ["Accessoires", "Accessoire"],
+  "simple-joys": ["Vêtement", "Prêt-à-porter"],
+  "snow": ["Montres", "Joaillerie"],
+  "streetwear-drop": ["Vêtement", "Prêt-à-porter"],
+  "timepieces": ["Montres"],
+  "leather-atelier": ["Sacs"],
+  "tech-gaming": ["Jeu"],
+  "daily-essentials": ["Accessoires", "Accessoire"],
+  "lifestyle-edit": ["Snack", "Vêtement", "Prêt-à-porter"],
+  "street-culture": ["Vêtement", "Prêt-à-porter"],
+};
+\nconst PRICE_BY_TIER: Record<string, number> = {
   "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999,
 };
 
@@ -89,8 +102,15 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
     const pid = packIds.get(box.slug);
     if (!pid) continue;
     const floor = MIN_BY_BOX[box.slug] ?? 0;
-    const allowed = "categories" in box ? box.categories : undefined;
-    const eligible = rows.filter((r) => r.eur >= floor && (!allowed || allowed.includes(r.category)));
+    const allowedSlugs = PRODUCT_SLUGS_BY_BOX[box.slug];
+    const allowedCategories = CATEGORIES_BY_BOX[box.slug] ?? ("categories" in box ? box.categories : []);
+    // Explicit slug lists win for narrow themes such as Minecraft; all other boxes
+    // require an explicit category allowlist. No unfiltered "all products" fallback.
+    const eligible = rows.filter((r) =>
+      r.eur >= floor && (allowedSlugs !== undefined
+        ? allowedSlugs.includes(r.slug)
+        : allowedCategories.includes(r.category))
+    );
     const eligibleIds = eligible.map((r) => r.id);
     if (eligibleIds.length) {
       await prisma.packItem.deleteMany({ where: { packId: pid, productId: { notIn: eligibleIds } } });
@@ -104,6 +124,7 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
         create: { packId: pid, productId: r.id, weight: 1 },
       });
     }
+    await prisma.pack.update({ where: { id: pid }, data: { active: eligible.length > 0 } });
   }
 }
 
