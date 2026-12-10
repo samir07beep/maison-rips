@@ -1,5 +1,5 @@
 /** Pièces ajoutées : noms exacts pour que le résolveur trouve la page officielle. */
-export const EXTRA: [string, string, string, string, number, number][] = [
+export const EXTRA: [string, string, string, string, number, number, string | null?][] = [
   ["casquette-9forty-yankees","Casquette 9FORTY New York Yankees","New Era","Accessoires",38,40],
   ["casquette-trucker","Casquette trucker mesh","Carhartt","Accessoires",45,35],
   ["bonnet-cote-brode","Bonnet côtelé brodé","Carhartt","Accessoires",39,38],
@@ -35,7 +35,7 @@ export const EXTRA: [string, string, string, string, number, number][] = [
   ["montre-gshock","Montre G-Shock GA-2100","Casio","Montres",120,16],
   ["montre-aquaracer","Montre Aquaracer 200","TAG Heuer","Montres",2450,2],
   ["montre-explorer-36","Montre Explorer 36","Rolex","Montres",8150,1],
-  ["montre-nautilus","Montre Nautilus 5711","Patek Philippe","Montres",68000,1],
+  ["montre-nautilus","Montre Nautilus 5711","Patek Philippe","Montres",68000,1,"https://upload.wikimedia.org/wikipedia/commons/0/04/Patek-Philippe-Nautilus-5711-1A-010-1.jpg"],
   ["sweat-molleton","Sweat molleton uni","Carhartt","Prêt-à-porter",95,26],
   ["tee-boxy","T-shirt coupe boxy","Nike","Prêt-à-porter",45,42],
   ["polo-pique-lacoste","Polo piqué","Lacoste","Prêt-à-porter",78,30],
