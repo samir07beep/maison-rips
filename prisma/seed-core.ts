@@ -78,7 +78,7 @@ const CATEGORIES_BY_BOX: Record<string, string[]> = {
   "lifestyle-edit": ["Snack", "Vêtement", "Prêt-à-porter"],
   "street-culture": ["Vêtement", "Prêt-à-porter"],
 };
-\nconst PRICE_BY_TIER: Record<string, number> = {
+const PRICE_BY_TIER: Record<string, number> = {
   "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999,
 };
 
