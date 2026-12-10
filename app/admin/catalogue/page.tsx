@@ -23,7 +23,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Pr
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       <span className="pill pill-gold">Catalogue</span>
-      <h1 className="h-display mt-3 text-2xl">Pièces & affectation</h1>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">\n        <h1 className="h-display text-2xl">Pièces & affectation</h1>\n        <a href="/api/admin/catalogue/export" className="btn btn-sm inline-flex items-center gap-2">↓ Exporter CSV</a>\n      </div>
 
       {imported && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">{imported} ligne(s) importée(s).</p>}
 
