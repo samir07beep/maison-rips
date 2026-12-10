@@ -1,10 +1,9 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { ITEMS, BOXES, PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "@/lib/hypedrop-clone";
-import { DEFAULT_RTP } from "@/lib/pricing";
+import { DEFAULT_RTP, rarityFor } from "@/lib/pricing";
 import { EXTRA } from "@/lib/catalogue-extra";
 import { FILLER } from "@/lib/filler";
-import { rarityFor } from "@/lib/pricing";
 import { syncBoxMemberships } from "@/prisma/seed-core";
 
 type CatalogueRow = [string, string, string, string, number, number, string | null];
