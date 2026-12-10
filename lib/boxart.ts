@@ -8,7 +8,16 @@ const BOX: Record<string, string> = {
   default: "HypeDrop_Minecraft.png",
 };
 
-export function boxArt(key: string, w = 700) {
+const LEGACY_ART: Record<string, string> = {
+  essentiel: "/boxes/essentiel.svg",
+  signature: "/boxes/signature.svg",
+  icone: "/boxes/icone.svg",
+  elite: "/boxes/elite.svg",
+  royale: "/boxes/royale.svg",
+};
+
+export function boxArt(key: string, w = 700, slug?: string) {
+  if (slug && LEGACY_ART[slug]) return LEGACY_ART[slug];
   if (key.startsWith("http") || key.startsWith("/")) return key;
   return `${CDN}${BOX[key] ?? BOX.default}?auto=format&w=${w}`;
 }
