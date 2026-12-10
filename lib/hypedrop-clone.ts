@@ -34,17 +34,17 @@ export const BOXES = [
  * ils évitent qu'une catégorie générique (ex. Goodies) fasse entrer un article hors thème.
  */
 export const PRODUCT_SLUGS_BY_BOX: Record<string, string[]> = {
-  "home-alone": ["home-alone-dlc"],
+  "home-alone": ["home-alone-dlc", "lego-home-alone-21330"],
   "minecraft": ["minecraft-dungeons", "minecraft-w10", "lego-minecraft", "mcdonalds-sauce"],
   "sneaker-culture": ["sticker-logo", "sticker-set", "lacets-premium", "semelles", "chaussettes-run", "chaussettes-trio", "chaussettes-crew-trio", "chaussettes-sport-trio", "socks-court", "socks-arch"],
   "fine-jewels": ["bracelet-clou-fin", "bague-coco-crush", "boucles-oreilles-perles", "collier-alhambra", "bracelet-cordon-h", "bracelet-cordon", "bracelet-acier", "bague-argent", "collier-chaine", "boucles-clou"],
-  "budget-comeback": ["voucher-003", "voucher-005", "voucher-025", "voucher-050", "voucher-100", "voucher-250"],
+  "budget-comeback": ["voucher-003", "voucher-005", "voucher-025", "voucher-050", "voucher-100", "voucher-250", "voucher-400", "voucher-500", "voucher-1000", "voucher-1250"],
   "lucky-off": ["voucher-050", "voucher-100", "voucher-250", "voucher-400", "voucher-500", "voucher-1000", "voucher-1250"],
-  "take-a-flight": ["pepsi-bottle", "canada-dry", "kraft-mac", "mcdonalds-sauce", "mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "coal-bag", "cup-pink"],
+  "take-a-flight": ["pepsi-bottle", "canada-dry", "kraft-mac", "mcdonalds-sauce", "mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "coal-bag", "cup-pink"],
   "setup-booster": [],
-  "great-eggspectations": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg"],
-  "collector-club": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg"],
-  "tcg-collectors": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin"],
+  "great-eggspectations": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg", "charizard-ex-super-premium"],
+  "collector-club": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg", "charizard-ex-super-premium"],
+  "tcg-collectors": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "charizard-ex-super-premium"],
   "tech-gaming": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
   "tech-vault": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
 };
@@ -111,6 +111,8 @@ export const ITEMS: [string, string, string, string, number, number, string][] =
   ["cup-pink", "Pink Plastic Glass", "HypeDrop", "Goodies", 1, 180, `${C}cup%20high_quality.png`],
   ["clothing-label", "Clothing Label", "Zegna", "Goodies", 1, 180, `${C}Clothing%20Label%20high_quality.png`],
   ["home-alone-dlc", "Home Alone Christmas Battle Plan (Digital Download)", "HypeDrop", "Goodies", 1.6, 140, `${C}Home%20Alone%20Christmas%20Battle%20Plan%20-%20Kevin%20McCallister%20Design%20(Digital%20Download).png`],
+  ["lego-home-alone-21330", "LEGO Ideas Home Alone 21330", "LEGO", "Figurines", 299.99, 4, ""],
+  ["charizard-ex-super-premium", "Pokémon TCG Charizard ex Super-Premium Collection", "Pokémon", "Cartes", 109.95, 8, ""],
   ["glasses-care", "Glasses Care Package", "Zegna", "Accessoire", 30, 45, `${C}Glasses%20Care%20Package%20high_quality.png`],
   ["nerf-takedown", "Nerf Rival Takedown Blaster", "Supreme", "Goodies", 129.99, 15, `${V}Supreme%20Nerf%20Rival%20Takedown%20Blaster.png`],
   ["lego-minecraft", "LEGO x Minecraft Steve and Baby Panda", "LEGO", "Figurines", 24.99, 40, `${C}Lego%20x%20Minecraft%20Steve%20and%20Baby%20Panda%20high_quality.png`],
