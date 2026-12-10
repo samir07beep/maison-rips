@@ -25,6 +25,27 @@ export const BOXES = [
   { slug: "lifestyle-edit", name: "Lifestyle Edit", tier: "Signature", category: "Lifestyle", categories: ["Snack", "Vêtement", "Prêt-à-porter", "Goodies"], tagline: "Objets lifestyle, vêtements et idées cadeaux.", artKey: "/boxes/lifestyle.svg", rtp: 0.43 },
 ];
 
+
+/** Prix publics fixes en centimes d'euro, définis individuellement par box. */
+export const PRICE_BY_BOX_CENTS: Record<string, number> = {
+  "budget-comeback": 599, "lucky-off": 699, "rivals": 799,
+  "take-a-flight": 999, "bland": 1199, "simple-joys": 1499,
+  "home-alone": 1999, "minecraft": 2499, "setup-booster": 4999,
+  "snow": 7999, "great-eggspectations": 9999,
+  "sneaker-culture": 1499, "streetwear-drop": 1999, "timepieces": 7999,
+  "leather-atelier": 9999, "fine-jewels": 14999, "tech-gaming": 2999,
+  "collector-club": 3999, "daily-essentials": 999, "lifestyle-edit": 1999,
+};
+
+/** Anciennes collections conservées en base : artwork et prix uniques. */
+export const LEGACY_BOX_SETTINGS: Record<string, { priceCents: number; artKey: string }> = {
+  essentiel: { priceCents: 1999, artKey: "/boxes/essentiel.svg" },
+  signature: { priceCents: 4999, artKey: "/boxes/signature.svg" },
+  icone: { priceCents: 9999, artKey: "/boxes/icone.svg" },
+  elite: { priceCents: 24999, artKey: "/boxes/elite.svg" },
+  royale: { priceCents: 49999, artKey: "/boxes/royale.svg" },
+};
+
 /** Produits relevés sur HypeDrop, avec leur visuel d'origine. */
 export const ITEMS: [string, string, string, string, number, number, string][] = [
   ["voucher-003", "Voucher 0,03 €", "HypeDrop", "Voucher", 0.03, 240, `${V}HypeDrop_Voucher_Cents.png`],
