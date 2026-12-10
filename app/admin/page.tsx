@@ -7,7 +7,7 @@ import { formatPrice, formatDate } from "@/lib/format";
 import { packOddsMany } from "@/lib/allocation";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
 import RepairCatalogueButton from "@/components/RepairCatalogueButton";
-import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomputeRarityAction, resetWeightsAction, seedAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
+import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomputeRarityAction, resetWeightsAction, seedAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction, syncBoxMembershipsAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
@@ -59,7 +59,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>
         <p className="mt-1 text-[10px] leading-5 text-ink/35">La synchronisation restaure le stock de démonstration défini dans le catalogue pour les références importées. Vérifie la disponibilité réelle avant toute vente ou expédition.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <RepairCatalogueButton />
+          <RepairCatalogueButton />\n          <form action={syncBoxMembershipsAction}><button className="btn btn-sm btn-ghost">Réparer les affectations des boxes</button></form>
           <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter les pièces manquantes</button></form>
           <form action={recomputeRarityAction}><button className="btn btn-sm btn-ghost">Recalculer les raretés</button></form>
           <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
