@@ -450,12 +450,12 @@ export async function deleteUserAction(formData: FormData) {
 }
 
 export async function repairCatalogueAction() {
-  await logAdmin("catalogue", "réparation prix, images officielles et stock");
-  const result = await runTopUp(prisma);
-  const total = await prisma.product.count();
-  revalidatePath("/", "layout");
+  // Do not runTopUp here: it resets imageKeys for catalogue rows without a bundled image.
+  // Keep existing verified image URLs intact when an admin restarts image discovery.
+  await logAdmin("catalogue", "recherche et réparation des images officielles");
+  const [total, packs] = await Promise.all([prisma.product.count(), prisma.pack.count()]);
   revalidatePath("/admin");
-  return { total, packs: result.packs, products: result.products };
+  return { total, packs, products: total };
 }
 
 export async function repairCatalogueImagesBatchAction(offset: number) {
