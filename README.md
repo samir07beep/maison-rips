@@ -14,3 +14,8 @@ npm install
 npx prisma db push
 npm run db:seed
 npm run dev
+
+
+## Enrichir le catalogue existant
+
+Pour ajouter les nouvelles boxes et pièces à une base déjà utilisée, exécutez `npm run db:topup` une seule fois depuis un environnement disposant de `DATABASE_URL` et `DIRECT_URL`. Cette commande est incrémentale : elle ajoute les nouveaux produits et boxes sans supprimer les comptes, commandes, articles, transactions ou annonces. Ne lancez pas `npm run db:seed` sur une base de production existante : le seed complet reconstruit les données.
