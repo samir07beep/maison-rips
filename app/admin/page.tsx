@@ -6,7 +6,7 @@ import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
-import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomputeRarityAction, resetWeightsAction, seedAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
+import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomputeRarityAction, resetWeightsAction, seedAction, seedCatalogueAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
 
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
@@ -53,11 +53,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
         <p className="label-gold">Catalogue</p>
-        <p className="mt-1 text-[11px] text-white/45">47 pièces et 5 paquets, plus les comptes admin et client.</p>
+        
+        <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <form action={seedAction}><button className="btn btn-sm">Seeder si vide</button></form>
-        <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter des pièces</button>
-        <form action={recomputeRarityAction}><button className="btn btn-sm btn-ghost">Recalculer les raretés</button></form></form>
+          <form action={seedCatalogueAction}><button className="btn btn-sm">Charger le catalogue complet</button></form>
+          <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter les pièces manquantes</button></form>
+          <form action={recomputeRarityAction}><button className="btn btn-sm btn-ghost">Recalculer les raretés</button></form>
           <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
         </div>
       </div>

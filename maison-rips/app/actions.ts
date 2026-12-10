@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { allocate, packOdds } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
-import { runSeed } from "@/prisma/seed-core";
+import { runSeed, runTopUp } from "@/prisma/seed-core";
+import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
 
@@ -447,69 +448,25 @@ export async function deleteUserAction(formData: FormData) {
   revalidatePath("/admin/utilisateurs");
 }
 
+export async function seedCatalogueAction() {
+  await logAdmin("catalogue", "chargement complet");
+  const r = await runTopUp(prisma);
+  revalidatePath("/", "layout");
+  redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
+}
+
 export async function topUpCatalogueAction() {
   await logAdmin("catalogue complété", "petites pièces");
-  const { FILLER } = await import("@/lib/filler");
-  const { rarityFor } = await import("@/lib/pricing");
-  const packs = await prisma.pack.findMany({ where: { slug: { in: ["essentiel", "signature", "icone"] } } });
-
-  for (const [slug, name, brand, cat, eur, stock] of FILLER) {
-    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
-    const prod = await prisma.product.upsert({
-      where: { slug },
-      update: { stock: { increment: 5 } },
-      create: {
-        slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
-        priceCents: Math.round(eur * 100), costCents: Math.round(eur * 100 * 0.62),
-        stock, imageKeys: "[]", brandId: b.id,
-      },
-    });
-    for (const pk of packs) {
-      if (pk.slug === "icone" && eur < 90) continue;
-      await prisma.packItem.upsert({
-        where: { packId_productId: { packId: pk.id, productId: prod.id } },
-        update: {},
-        create: { packId: pk.id, productId: prod.id, weight: 1 },
-      });
-    }
-  }
-  revalidatePath("/admin");
-  revalidatePath("/paquets");
-  redirect("/admin?seed=ok&p=42&k=0");
+  const r = await runTopUp(prisma);
+  revalidatePath("/", "layout");
+  redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
 }
 
 export async function seedProductsOnlyAction() {
   await logAdmin("catalogue", "ajout de pièces");
-  const { FILLER } = await import("@/lib/filler");
-  const { EXTRA } = await import("@/lib/catalogue-extra");
-  const { rarityFor } = await import("@/lib/pricing");
-  const packs = await prisma.pack.findMany();
-  const byTier = new Map(packs.map((p) => [p.tier.trim().toLowerCase(), p.id]));
-
-  let n = 0;
-  for (const [slug, name, brand, cat, eur, stock] of [...EXTRA, ...FILLER]) {
-    const b = await prisma.brand.upsert({ where: { name: brand }, update: {}, create: { name: brand } });
-    const prod = await prisma.product.upsert({
-      where: { slug },
-      update: { name, priceCents: Math.round(eur * 100) },
-      create: {
-        slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
-        priceCents: Math.round(eur * 100), costCents: Math.round(eur * 100 * 0.62),
-        stock, imageKeys: "[]", brandId: b.id,
-      },
-    });
-    n++;
-    for (const [tier, min] of [["entrée", 0], ["signature", 0], ["icône", 90], ["élite", 400], ["royale", 1800]] as [string, number][]) {
-      const pid = byTier.get(tier);
-      if (!pid || eur < min) continue;
-      await prisma.packItem.upsert({
-        where: { packId_productId: { packId: pid, productId: prod.id } },
-        update: {}, create: { packId: pid, productId: prod.id, weight: 1 },
-      });
-    }
-  }
-  revalidatePath("/admin/catalogue");
-  redirect(`/admin/catalogue?import=${n}`);
+  const r = await runTopUp(prisma);
+  revalidatePath("/", "layout");
+  redirect(`/admin/catalogue?import=${r.products}`);
 }
 
 export async function setPriceOverrideAction(formData: FormData) {

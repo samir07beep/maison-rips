@@ -11,6 +11,8 @@ const config: Config = {
         gold: "#7C3AED",
         gold2: "#A78BFA",
         line: "rgba(21,18,26,0.10)",
+        line10: "rgba(21,18,26,0.10)",
+        line20: "rgba(21,18,26,0.20)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
