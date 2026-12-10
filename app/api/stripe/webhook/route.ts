@@ -19,6 +19,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid Stripe signature." }, { status: 400 });
   }
 
+  if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    await prisma.payment.updateMany({
+      where: { checkoutSessionId: session.id, status: "PENDING" },
+      data: { status: "FAILED" },
+    });
+    return NextResponse.json({ received: true });
+  }
+
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.payment_status !== "paid") return NextResponse.json({ received: true });
