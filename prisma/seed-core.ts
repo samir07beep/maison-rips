@@ -141,6 +141,7 @@ export async function runTopUp(prisma: PrismaClient) {
   }
 
   const packIds = await ensurePacks(prisma);
+  await syncExistingPacks(prisma);
   await ensureMembership(prisma, made, packIds);
   return { products: made.length, packs: BOXES.length };
 }
