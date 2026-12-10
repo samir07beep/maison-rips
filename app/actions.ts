@@ -509,7 +509,7 @@ export async function setPriceOverrideAction(formData: FormData) {
   const id = String(formData.get("packId"));
   const raw = String(formData.get("price") || "").trim();
   const cents = raw === "" ? null : Math.round(Number(raw) * 100);
-  if (raw && (!Number.isFinite(cents) || cents < 1000)) redirect("/admin?erreur=prix_minimum");
+  if (raw !== "" && (cents === null || !Number.isFinite(cents) || cents < 1000)) redirect("/admin?erreur=prix_minimum");
   await prisma.pack.update({
     where: { id },
     data: { priceOverrideCents: cents },
