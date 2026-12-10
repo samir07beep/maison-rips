@@ -8,7 +8,8 @@ export function formatPrice(cents: number, currency: Currency = "EUR") {
   return new Intl.NumberFormat(LOCALES[currency], {
     style: "currency",
     currency,
-    minimumFractionDigits: 2,\n    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(value);
 }
 
