@@ -111,11 +111,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <form action={setPriceOverrideAction} className="mt-2 flex flex-wrap items-end gap-2 border-t border-white/10 pt-2">
                 <input type="hidden" name="packId" value={p.id} />
                 <label className="block">
-                  <span className="label">Prix forcé €</span>
+                  <span className="label">Prix forcé € (vide = auto)</span>
                   <input name="price" type="number" step="0.01" min="1" defaultValue={odds.forced ? (odds.priceCents / 100).toFixed(2) : ""} placeholder="auto" className="mt-1 w-24 px-2 py-1" />
                 </label>
                 <button className="btn btn-sm">Fixer</button>
-                <button formAction={clearPriceOverrideAction} className="pill">auto</button>
+                <button formAction={clearPriceOverrideAction} className="pill">Effacer le prix forcé</button>
                 <span className={`pill ${odds.forced ? "border-gold/50 text-gold2" : ""}`}>{odds.forced ? "prix manuel" : `auto ${formatPrice(odds.autoPriceCents, currency)}`}</span>
               </form>
               <p className="mt-1.5 text-[10px] text-white/35">

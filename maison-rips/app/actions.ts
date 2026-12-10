@@ -275,7 +275,7 @@ export async function setPackEconomyAction(formData: FormData) {
 
   await prisma.pack.update({
     where: { id },
-    data: { rtp: rtp > 0 && rtp < 1 ? rtp : 0.6, active, rarityWeights: JSON.stringify(weights) },
+    data: { rtp: rtp > 0 && rtp < 1 ? rtp : 0.6, active, rarityWeights: JSON.stringify(weights), priceOverrideCents: null },
   });
   revalidatePath("/admin");
   revalidatePath("/paquets");
