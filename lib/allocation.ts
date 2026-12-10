@@ -43,11 +43,11 @@ export type PackOdds = {
 type OddsLine = PackItem & { product: Product & { brand: Brand } };
 
 function calibratedWeights<T extends { weight: number; product: { rarity: string; priceCents: number } }>(lines: T[], weightsJson: string, tier: string, targetEvCents: number) {
-  const base = effectiveWeights(lines.map((line) => ({ rarity: line.product.rarity })), weightsJson, tier)
+  const rawBase = effectiveWeights(lines.map((line) => ({ rarity: line.product.rarity })), weightsJson, tier)
     .map((weight, index) => weight * Math.max(0, lines[index].weight));
+  const base = rawBase.some((weight) => weight > 0) ? rawBase : lines.map(() => 1);
   const values = lines.map((line) => Math.max(1, line.product.priceCents));
-  const totalBase = base.reduce((sum, weight) => sum + weight, 0);
-  if (!lines.length || totalBase <= 0) return base;
+  if (!lines.length) return base;
   const scale = values.reduce((sum, value) => sum + value, 0) / values.length;
   const meanAt = (exponent: number) => {
     let weightedValue = 0;
