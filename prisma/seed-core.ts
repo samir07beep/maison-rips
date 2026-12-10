@@ -85,7 +85,7 @@ async function ensurePacks(prisma: PrismaClient) {
   for (const b of BOXES) {
     const tierKey = b.tier.trim().toLowerCase();
     const w = DEFAULT_WEIGHTS[tierKey] ?? DEFAULT_WEIGHTS["entrée"];
-    const seedPrice = PRICE_BY_TIER[tierKey] ?? 900;
+    const seedPrice = b.priceCents;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
       update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w) },
