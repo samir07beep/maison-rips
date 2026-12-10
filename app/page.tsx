@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice } from "@/lib/format";
-import { packOdds } from "@/lib/allocation";
+import { packOddsMany } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
 import ProductImage from "@/components/ProductImage";
 import Hero from "@/components/Hero";
@@ -20,14 +20,16 @@ export default async function Home() {
     prisma.item.findMany({ orderBy: { createdAt: "desc" }, take: 12, include: { product: { include: { brand: true } } } }),
   ]);
 
-  const enriched = await Promise.all(packs.map(async (pack) => {
-    const odds = await packOdds(pack.id);
+  const oddsByPack = await packOddsMany(packs.map((pack) => pack.id));
+  const categoryMap = BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>);
+  const enriched = packs.map((pack) => {
+    const odds = oddsByPack.get(pack.id)!;
     return {
-      pack, category: BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>)[pack.slug], priceCents: odds.priceCents, evCents: odds.expectedValueCents,
+      pack, category: categoryMap[pack.slug], priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
-  }));
+  });
 
   const categories = [
     ["Sneakers", "01"], ["Streetwear", "02"], ["Montres", "03"],
