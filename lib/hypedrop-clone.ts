@@ -14,6 +14,12 @@ export const BOXES = [
   { slug: "setup-booster", name: "Setup Booster", tier: "Élite", tagline: "Périphériques et matériel de bureau.", artKey: `${C}images/HypeDrop_Setup%20booster_Box_Design_Export.png`, rtp: 0.34 },
   { slug: "snow", name: "Snow", tier: "Élite", tagline: "Blanc, froid, tranchant. Horlogerie et joaillerie.", artKey: `${C}images/boxes/HypeDrop_SNOW.png`, rtp: 0.33 },
   { slug: "great-eggspectations", name: "Great Eggspectations", tier: "Royale", tagline: "Le coffre. Pièces à l'unité.", artKey: `${C}HypeDrop_GREAT-EGGSPECTATIONS.png`, rtp: 0.30 },
+  { slug: "sneaker-lab", name: "Sneaker Lab", tier: "Signature", tagline: "Sneakers cultes, éditions limitées et silhouettes street.", artKey: C + "HypeDrop_Box_Bland_Export.png", rtp: 0.40, categories: ["Baskets"] },
+  { slug: "tech-vault", name: "Tech Vault", tier: "Icône", tagline: "Consoles, audio premium et accessoires connectés.", artKey: C + "images/HypeDrop_Setup%20booster_Box_Design_Export.png", rtp: 0.38, categories: ["Tech", "Gaming"] },
+  { slug: "street-culture", name: "Street Culture", tier: "Signature", tagline: "Streetwear, sneakers et pièces de créateurs.", artKey: C + "images/HypeDrop_Take%20a%20flight_Box_Design_Export.png", rtp: 0.40, categories: ["Baskets", "Prêt-à-porter", "Accessoires"] },
+  { slug: "tcg-collectors", name: "TCG Collectors", tier: "Icône", tagline: "Cartes à collectionner, coffrets et boosters scellés.", artKey: C + "HypeDrop_Minecraft.png", rtp: 0.38, categories: ["Cartes", "Figurines"] },
+  { slug: "watch-club", name: "Watch Club", tier: "Élite", tagline: "Horlogerie sportive et belles pièces au poignet.", artKey: C + "HypeDrop_Box_Bland_Export.png", rtp: 0.34, categories: ["Montres"] },
+  { slug: "luxury-icons", name: "Luxury Icons", tier: "Royale", tagline: "Maroquinerie, joaillerie et icônes de la maison.", artKey: C + "HypeDrop_GREAT-EGGSPECTATIONS.png", rtp: 0.30, categories: ["Sacs", "Joaillerie", "Montres"] },
 ];
 
 /** Produits relevés sur HypeDrop, avec leur visuel d'origine. */
