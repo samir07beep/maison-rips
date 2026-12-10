@@ -69,6 +69,7 @@ export const ITEMS: [string, string, string, string, number, number, string | nu
   ["jellycat-egg", "Jellycat Amuseables Eggetha Egg and Lance Soldier", "Jellycat", "Figurines", 34.99, 30, `${C}images/Jellycat%20Amuseables%20Eggetha%20Egg%20and%20Lance%20Soldier%20high_quality.png`],
   ["tank-top-black", "Scoop Neck Tank Top Black", "Zegna", "Vêtement", 230.99, 12, `${C}Scoop%20Neck%20Tank%20Top%20Black%20high_quality.png`],
   ["melange-sweater", "Mélange Sweater Brown", "Zegna", "Vêtement", 1564.49, 6, `${C}M%C3%A9lange%20Sweater%20Brown%20high_quality.png`],
+  ["montre-nautilus", "Patek Philippe Nautilus 5711/1A-010", "Patek Philippe", "Montres", 68000, 1, "https://upload.wikimedia.org/wikipedia/commons/0/04/Patek-Philippe-Nautilus-5711-1A-010-1.jpg"],
   ["ps5-slim", "PlayStation 5 Slim Digital", "Sony", "Gaming", 449, 12, null],
   ["xbox-series-x", "Xbox Series X", "Microsoft", "Gaming", 549, 8, null],
   ["switch-oled", "Nintendo Switch OLED", "Nintendo", "Gaming", 349, 12, null],
