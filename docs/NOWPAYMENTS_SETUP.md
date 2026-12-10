@@ -22,7 +22,7 @@ Configure the IPN callback URL in the NOWPayments dashboard as:
 
 `https://YOUR-DOMAIN/api/nowpayments/webhook`
 
-The endpoint verifies the `x-nowpayments-sig` header using HMAC-SHA512 over the recursively key-sorted JSON body. It checks invoice ID, internal order ID, EUR amount, and currency. Only final `finished` status credits the wallet. Duplicate notifications cannot credit the same payment twice.
+The endpoint verifies the `x-nowpayments-sig` header using HMAC-SHA512 over the recursively key-sorted JSON body. It checks the signed internal order ID, EUR amount, and currency; when the callback includes an invoice ID, it is checked against the stored invoice. Only final `finished` status credits the wallet. Duplicate notifications cannot credit the same payment twice.
 
 Allow provider callbacks through your hosting firewall/WAF. Do not expose the API key or IPN secret in browser code.
 
