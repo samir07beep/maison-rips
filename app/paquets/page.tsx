@@ -22,7 +22,6 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
     };
   });
 
-  const categoryMap = BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>);
   const categories = [...new Set(Object.values(categoryMap))];
   const visible = enriched.filter((entry) => !category || BOXES.find((box) => box.slug === entry.pack.slug)?.category === category);
 
