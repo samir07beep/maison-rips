@@ -214,7 +214,7 @@ export async function runSeed(prisma: PrismaClient) {
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
-  const made: { slug: string; id: string; eur: number; category: string }[] = [];
+  const made: { slug: string; id: string; eur: number; category: string; stock: number }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
     const p = await prisma.product.create({
@@ -224,7 +224,7 @@ export async function runSeed(prisma: PrismaClient) {
         stock, imageKeys: img(slug, url), brandId: brands.get(brand)!,
       },
     });
-    made.push({ slug, id: p.id, eur, category: cat });
+    made.push({ slug, id: p.id, eur, category: cat, stock });
   }
 
   const packIds = await ensurePacks(prisma);
