@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "./db";
 
-const SECRET = process.env.AUTH_SECRET || "dev-secret-change-me";
+const SECRET = process.env.AUTH_SECRET || (process.env.NODE_ENV === "production" ? "" : "dev-secret-change-me");
 const COOKIE = "mr_session";
 
 export function hashPassword(pw: string) {
@@ -18,7 +18,10 @@ export function verifyPassword(pw: string, stored: string) {
   return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(test, "hex"));
 }
 
-const sign = (v: string) => crypto.createHmac("sha256", SECRET).update(v).digest("hex");
+const sign = (v: string) => {
+  if (!SECRET) throw new Error("AUTH_SECRET must be configured in production.");
+  return crypto.createHmac("sha256", SECRET).update(v).digest("hex");
+};
 
 export async function createSession(userId: string) {
   const jar = await cookies();
