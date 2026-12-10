@@ -53,6 +53,12 @@ function decodeTarget(raw: string) {
     return parsed.toString();
   } catch { return ""; }
 }
+function officialHost(url: string, domains: string[]) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return domains.some((domain) => host === domain || host.endsWith("." + domain));
+  } catch { return false; }
+}
 function resultLinks(html: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
