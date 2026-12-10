@@ -55,8 +55,8 @@ export function effectiveWeights(rows: { rarity: string }[], weightsJson: string
   const counts = new Map<string, number>();
   for (const r of rows) counts.set(r.rarity, (counts.get(r.rarity) ?? 0) + 1);
   return rows.map((r) => {
-    const share = cfg[r.rarity];
     const n = counts.get(r.rarity) ?? 1;
-    return share && share > 0 ? share / n : 0;
+    const share = cfg[r.rarity] ?? cfg.COMMUN ?? 1;
+    return share > 0 ? share / n : 0;
   });
 }

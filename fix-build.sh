@@ -1,48 +1,82 @@
 #!/usr/bin/env bash
 set -uo pipefail
 ROOT="$(pwd)"
+
+echo "── 1. repli si rareté inconnue"
 for T in "." "maison-rips"; do
   [ -f "$ROOT/$T/package.json" ] || continue
   ( cd "$ROOT/$T"
-    echo "── $(pwd)"
 python3 - <<'PY'
-import pathlib, sys
-
-def patch(rel, pairs, label):
-    p = pathlib.Path(rel)
-    if not p.exists(): print("  · absent", rel); return
-    t = p.read_text(); done = 0
-    for old, new in pairs:
-        if new in t: continue
-        if old not in t: continue
-        t = t.replace(old, new, 1); done += 1
-    if done: p.write_text(t); print("  ✓", label)
-    else: print("  · rien à faire :", label)
-
-patch("components/PackCard.tsx", [
-  ('import { unsplash } from "@/lib/images";', 'import { boxArt } from "@/lib/boxart";'),
-  ('src={unsplash(ART[pack.artKey] ?? ART.acc)}', 'src={boxArt(pack.artKey)}'),
-  ('className="absolute inset-0 h-full w-full object-cover opacity-50 saturate-75 transition duration-1000 group-hover:scale-110 group-hover:opacity-65"',
-   'className="absolute inset-0 h-full w-full object-contain p-6 opacity-90 transition duration-1000 group-hover:scale-105"'),
-], "PackCard")
-
-patch("app/paquets/[slug]/page.tsx", [
-  ('import { unsplash } from "@/lib/images";', 'import { boxArt } from "@/lib/boxart";'),
-  ('src={unsplash(ART[pack.artKey] ?? ART.acc)}', 'src={boxArt(pack.artKey, 900)}'),
-  ('className="absolute inset-0 h-full w-full object-cover opacity-55"',
-   'className="absolute inset-0 h-full w-full object-contain p-10 opacity-95"'),
-], "page détail")
-
-# ART devient inutile : on le retire s'il n'est plus référencé
-for rel in ["components/PackCard.tsx", "app/paquets/[slug]/page.tsx"]:
-    p = pathlib.Path(rel)
-    if not p.exists(): continue
-    t = p.read_text()
-    if "ART[" in t: continue
-    import re
-    t2 = re.sub(r'\nconst ART: Record<string, string> = \{[^}]*\};\n', '\n', t, count=1)
-    if t2 != t: p.write_text(t2); print("  ✓ ART retiré de", rel)
+import pathlib
+p = pathlib.Path("lib/pricing.ts"); t = p.read_text()
+old = """    const share = cfg[r.rarity];
+    const n = counts.get(r.rarity) ?? 1;
+    return share && share > 0 ? share / n : 0;"""
+new = """    const n = counts.get(r.rarity) ?? 1;
+    const share = cfg[r.rarity] ?? cfg.COMMUN ?? 1;
+    return share > 0 ? share / n : 0;"""
+if new in t: print("  = déjà")
+elif old in t: p.write_text(t.replace(old, new, 1)); print("  ✓ repli COMMUN")
+else: print("  · motif absent")
 PY
   )
 done
-echo "Terminé."
+
+echo "── 2. réparation des données"
+[ -f .env.production ] || vercel env pull .env.production --environment=production --yes >/dev/null
+set -a; source .env.production; set +a
+
+node -e '
+const { PrismaClient } = require("@prisma/client");
+const p = new PrismaClient();
+
+const rarityFor = (eur) => eur >= 12000 ? "MYTHIQUE" : eur >= 6000 ? "LEGENDAIRE"
+  : eur >= 2500 ? "EPIQUE" : eur >= 900 ? "RARE" : eur >= 300 ? "PEU_COMMUN" : "COMMUN";
+
+const W = {
+  "entrée":    { COMMUN: 100, PEU_COMMUN: 12, RARE: 2, EPIQUE: 0.3, LEGENDAIRE: 0.03, MYTHIQUE: 0.004 },
+  signature:   { COMMUN: 45, PEU_COMMUN: 55, RARE: 8, EPIQUE: 1.2, LEGENDAIRE: 0.12, MYTHIQUE: 0.01 },
+  "icône":     { COMMUN: 10, PEU_COMMUN: 40, RARE: 30, EPIQUE: 4, LEGENDAIRE: 0.5, MYTHIQUE: 0.04 },
+  "élite":     { COMMUN: 0, PEU_COMMUN: 15, RARE: 40, EPIQUE: 18, LEGENDAIRE: 2.5, MYTHIQUE: 0.2 },
+  royale:      { COMMUN: 0, PEU_COMMUN: 0, RARE: 25, EPIQUE: 45, LEGENDAIRE: 12, MYTHIQUE: 1.2 },
+};
+const RTP = { "entrée": 0.45, signature: 0.42, "icône": 0.38, "élite": 0.34, royale: 0.30 };
+
+(async () => {
+  const prods = await p.product.findMany({ select: { id: true, priceCents: true, rarity: true } });
+  let changed = 0;
+  for (const x of prods) {
+    const r = rarityFor(x.priceCents / 100);
+    if (r !== x.rarity) { await p.product.update({ where: { id: x.id }, data: { rarity: r } }); changed++; }
+  }
+  console.log("  raretés corrigées :", changed);
+
+  const packs = await p.pack.findMany({ orderBy: { tier: "asc" } });
+  for (const pk of packs) {
+    const k = pk.tier.trim().toLowerCase();
+    await p.pack.update({
+      where: { id: pk.id },
+      data: {
+        rarityWeights: JSON.stringify(W[k] ?? W["entrée"]),
+        rtp: RTP[k] ?? 0.45,
+        priceOverrideCents: null,
+      },
+    });
+  }
+  console.log("  poids + RTP réinitialisés :", packs.length, "paliers");
+
+  for (const pk of await p.pack.findMany({ orderBy: { tier: "asc" } })) {
+    const lines = await p.packItem.findMany({ where: { packId: pk.id }, include: { product: true } });
+    const live = lines.filter((l) => l.product.stock > 0);
+    const w = JSON.parse(pk.rarityWeights);
+    const counts = {};
+    for (const l of live) counts[l.product.rarity] = (counts[l.product.rarity] ?? 0) + 1;
+    const ws = live.map((l) => (w[l.product.rarity] ?? w.COMMUN ?? 1) / (counts[l.product.rarity] || 1));
+    const total = ws.reduce((a, b) => a + b, 0);
+    const ev = total ? live.reduce((a, l, i) => a + (ws[i] / total) * l.product.priceCents, 0) : 0;
+    const price = Math.max(500, Math.round((ev / pk.rtp) / 500) * 500);
+    console.log(`  ${pk.tier.padEnd(10)} EV=${(ev / 100).toFixed(0)}€ prix=${(price / 100).toFixed(0)}€ marge=${(100 - ev / price * 100).toFixed(0)}% issues=${live.length}`);
+  }
+})()
+  .finally(() => p.$disconnect());
+'
