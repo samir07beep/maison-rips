@@ -10,6 +10,7 @@ import { runSeed, runTopUp } from "@/prisma/seed-core";
 import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
+import { getStripe } from "@/lib/stripe";
 
 const EUR = (c: number) => c;
 
@@ -39,8 +40,7 @@ export async function registerAction(formData: FormData) {
 
   const user = await prisma.user.create({
     data: {
-      name, email, passwordHash: hashPassword(password), balanceCents: 60000,
-      transactions: { create: { type: "CREDIT", amountCents: 60000, note: "Crédit de bienvenue" } },
+      name, email, passwordHash: hashPassword(password), balanceCents: 0,
     },
   });
   await createSession(user.id);
@@ -200,17 +200,51 @@ export async function itemAction(formData: FormData) {
   redirect("/collection");
 }
 
-export async function depositAction(formData: FormData) {
+export async function createCheckoutAction(formData: FormData) {
   const user = await requireUser();
-  const amount = Math.round(Number(formData.get("amount")) * 100);
-  if (!amount || amount < 1000) redirect("/portefeuille?erreur=montant");
+  const amountCents = Math.round(Number(formData.get("amount")) * 100);
+  if (!Number.isSafeInteger(amountCents) || amountCents < 1000 || amountCents > 500000) {
+    redirect("/portefeuille?erreur=montant");
+  }
+  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+    redirect("/portefeuille?erreur=paiement_indisponible");
+  }
 
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { balanceCents: { increment: amount } } }),
-    prisma.transaction.create({ data: { userId: user.id, type: "CREDIT", amountCents: amount, note: "Recharge — carte" } }),
-  ]);
-  revalidatePath("/portefeuille");
-  redirect("/portefeuille");
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  if (process.env.NODE_ENV === "production" && !appUrl.startsWith("https://")) {
+    redirect("/portefeuille?erreur=paiement_indisponible");
+  }
+
+  const payment = await prisma.payment.create({
+    data: { userId: user.id, amountCents, currency: "eur", status: "PENDING" },
+  });
+  try {
+    const session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      customer_email: user.email,
+      client_reference_id: user.id,
+      metadata: { paymentId: payment.id, userId: user.id },
+      payment_intent_data: { metadata: { paymentId: payment.id, userId: user.id } },
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: "eur",
+          unit_amount: amountCents,
+          product_data: { name: "Recharge du portefeuille Maison Rips" },
+        },
+      }],
+      success_url: `${appUrl}/portefeuille?paiement=retour`,
+      cancel_url: `${appUrl}/portefeuille?paiement=annule`,
+    });
+    if (!session.url) throw new Error("Stripe did not return a Checkout URL.");
+    await prisma.payment.update({ where: { id: payment.id }, data: { checkoutSessionId: session.id } });
+    redirect(session.url);
+  } catch (error) {
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+    await prisma.payment.delete({ where: { id: payment.id } }).catch(() => undefined);
+    redirect("/portefeuille?erreur=paiement_indisponible");
+  }
 }
 
 export async function buyListingAction(formData: FormData) {
@@ -266,7 +300,7 @@ export async function seedAction(formData: FormData) {
   const [packs, products] = await Promise.all([prisma.pack.count(), prisma.product.count()]);
   if (!force && (packs > 0 || products > 0)) redirect(`/admin?seed=skip&p=${products}&k=${packs}`);
   const r = await runSeed(prisma);
-  const admin = await prisma.user.findUnique({ where: { email: "admin@maison-rips.fr" } });
+  const admin = await prisma.user.findFirst({ where: { role: "ADMIN" } });
   if (admin) await createSession(admin.id);
   revalidatePath("/", "layout");
   redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
