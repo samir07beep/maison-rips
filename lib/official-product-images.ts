@@ -17,6 +17,7 @@ const DOMAINS: Record<string, string[]> = {
   Codemasters:["ea.com"], EA:["ea.com"], Bethesda:["bethesda.net"],
   "Square Enix":["square-enix-games.com","square-enix.com"], Microsoft:["microsoft.com"], Xbox:["xbox.com"],
   PlayStation:["playstation.com","direct.playstation.com"], PSN:["playstation.com","direct.playstation.com"],
+  "Logitech G":["logitechg.com"],
   Sony:["sony.com"], Rockstar:["rockstargames.com"], "McDonald's":["mcdonalds.com"], Pepsi:["pepsi.com"],
   "7-Eleven":["7-eleven.com"], Kraft:["kraftheinz.com"], LEGO:["lego.com"], Jellycat:["jellycat.com"],
   Supreme:["supremenewyork.com"], Zegna:["zegna.com"], HypeDrop:["hypedrop.com"],
