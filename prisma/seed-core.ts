@@ -64,7 +64,14 @@ async function ensureBrands(prisma: PrismaClient, rows: Row[]) {
   return map;
 }
 
-const MAX_BY_BOX: Record<string, number> = { "daily-essentials": 100 };
+const MAX_BY_BOX: Record<string, number> = {
+  "daily-essentials": 100,
+  "bland": 250,
+  "simple-joys": 250,
+  "streetwear-drop": 300,
+  "street-culture": 300,
+  "lifestyle-edit": 300,
+};
 const CATEGORIES_BY_BOX: Record<string, string[]> = {
   "rivals": ["Cartes"],
   "bland": ["Accessoires", "Accessoire"],
@@ -98,7 +105,7 @@ async function ensurePacks(prisma: PrismaClient) {
   return ids;
 }
 
-async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: string; eur: number; category: string }[], packIds: Map<string, string>) {
+async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: string; eur: number; category: string; stock: number }[], packIds: Map<string, string>) {
   for (const box of BOXES) {
     const pid = packIds.get(box.slug);
     if (!pid) continue;
@@ -125,7 +132,7 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
         create: { packId: pid, productId: r.id, weight: 1 },
       });
     }
-    await prisma.pack.update({ where: { id: pid }, data: { active: eligible.length > 0 } });
+    await prisma.pack.update({ where: { id: pid }, data: { active: eligible.some((r) => r.stock > 0) } });
   }
 }
 
@@ -144,10 +151,10 @@ async function syncExistingPacks(prisma: PrismaClient) {
 /** Synchronise uniquement les affectations box/produits, sans modifier prix, images, stocks ou comptes. */
 export async function syncBoxMemberships(prisma: PrismaClient) {
   const [products, packs] = await Promise.all([
-    prisma.product.findMany({ select: { id: true, slug: true, priceCents: true, category: true } }),
+    prisma.product.findMany({ select: { id: true, slug: true, priceCents: true, category: true, stock: true } }),
     prisma.pack.findMany({ select: { id: true, slug: true } }),
   ]);
-  const rows = products.map((p) => ({ slug: p.slug, id: p.id, eur: p.priceCents / 100, category: p.category }));
+  const rows = products.map((p) => ({ slug: p.slug, id: p.id, eur: p.priceCents / 100, category: p.category, stock: p.stock }));
   const packIds = new Map(packs.map((p) => [p.slug, p.id]));
   await ensureMembership(prisma, rows, packIds);
   return { products: products.length, boxes: BOXES.length, activeBoxes: await prisma.pack.count({ where: { active: true } }) };
@@ -158,7 +165,7 @@ export async function runTopUp(prisma: PrismaClient) {
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
-  const made: { slug: string; id: string; eur: number; category: string }[] = [];
+  const made: { slug: string; id: string; eur: number; category: string; stock: number }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
     const imageKeys = img(slug, url);
@@ -171,7 +178,7 @@ export async function runTopUp(prisma: PrismaClient) {
         stock, imageKeys, brandId: brands.get(brand)!,
       },
     });
-    made.push({ slug, id: p.id, eur, category: cat });
+    made.push({ slug, id: p.id, eur, category: cat, stock });
   }
 
   const packIds = await ensurePacks(prisma);
