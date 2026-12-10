@@ -89,7 +89,6 @@ try { overrides = JSON.parse(await fs.readFile(OVERRIDE, "utf8")); } catch {}
 
 const prisma = new PrismaClient();
 const products = await prisma.product.findMany({ include: { brand: true } });
-await prisma.$disconnect();
 await fs.mkdir(OUT, { recursive: true });
 
 const force = process.argv.includes("--force");
@@ -108,9 +107,11 @@ for (const p of products) {
   const saved = await save(img, p.slug);
   if (!saved) { report.failed.push({ slug: p.slug, reason: "téléchargement refusé", img }); console.log("✗", p.slug); await sleep(350); continue; }
 
+  await prisma.product.update({ where: { id: p.id }, data: { imageKeys: JSON.stringify([saved]) } });
   report.ok.push(p.slug); console.log("✓", p.slug);
   await sleep(350);
 }
 
+await prisma.$disconnect();
 await fs.writeFile(REPORT, JSON.stringify(report, null, 2));
 console.log(`\n${report.ok.length} ok · ${report.failed.length} échecs — voir prisma/images.report.json`);
