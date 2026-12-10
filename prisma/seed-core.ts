@@ -104,10 +104,14 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
 /** Ajoute le catalogue complet sans toucher aux comptes ni aux commandes. */
 export async function runTopUp(prisma: PrismaClient) {
   // Disable the legacy demo login without deleting any account history.
-  await prisma.user.updateMany({
-    where: { email: "client@maison-rips.fr" },
-    data: { suspended: true, balanceCents: 0, passwordHash: hash(crypto.randomBytes(48).toString("hex")) },
-  });
+  const legacyDemo = await prisma.user.findUnique({ where: { email: "client@maison-rips.fr" }, select: { id: true } });
+  if (legacyDemo) {
+    await prisma.transaction.deleteMany({ where: { userId: legacyDemo.id, note: "Crédit de bienvenue" } });
+    await prisma.user.update({
+      where: { id: legacyDemo.id },
+      data: { suspended: true, balanceCents: 0, passwordHash: hash(crypto.randomBytes(48).toString("hex")) },
+    });
+  }
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
@@ -148,6 +152,7 @@ export async function runSeed(prisma: PrismaClient) {
   await prisma.product.deleteMany();
   await prisma.brand.deleteMany();
   await prisma.transaction.deleteMany();
+  await prisma.payment.deleteMany();
   await prisma.user.deleteMany();
 
   const admin = await prisma.user.create({
