@@ -451,12 +451,15 @@ export async function deleteUserAction(formData: FormData) {
 }
 
 export async function repairCatalogueAction() {
-  // Do not runTopUp here: it resets imageKeys for catalogue rows without a bundled image.
-  // Keep existing verified image URLs intact when an admin restarts image discovery.
-  await logAdmin("catalogue", "recherche et réparation des images officielles");
+  await requireAdmin();
+  await logAdmin("catalogue", "réparation des prix publics, affectations, disponibilité et images officielles");
+  const repair = await addMissingCatalogueProducts(prisma);
   const [total, packs] = await Promise.all([prisma.product.count(), prisma.pack.count()]);
+  revalidatePath("/", "layout");
   revalidatePath("/admin");
-  return { total, packs, products: total };
+  revalidatePath("/admin/catalogue");
+  revalidatePath("/paquets");
+  return { total, packs, ...repair };
 }
 
 export async function repairCatalogueImagesBatchAction(offset: number) {
