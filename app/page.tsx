@@ -7,6 +7,7 @@ import PackCard from "@/components/PackCard";
 import ProductImage from "@/components/ProductImage";
 import Hero from "@/components/Hero";
 import { candidates } from "@/lib/images";
+import { BOXES } from "@/lib/hypedrop-clone";
 
 export default async function Home() {
   const currency = await getCurrency();
@@ -22,7 +23,7 @@ export default async function Home() {
   const enriched = await Promise.all(packs.map(async (pack) => {
     const odds = await packOdds(pack.id);
     return {
-      pack, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
+      pack, category: BOXES.find((b) => b.slug === pack.slug)?.category, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
@@ -30,7 +31,7 @@ export default async function Home() {
 
   const categories = [
     ["Sneakers", "01"], ["Streetwear", "02"], ["Montres", "03"],
-    ["Maroquinerie", "04"], ["Tech", "05"], ["Collectibles", "06"],
+    ["Maroquinerie", "04"], ["Tech", "05"], ["Collectibles", "06"], ["Joaillerie", "07"], ["Tech & Gaming", "08"], ["Lifestyle", "09"],
   ];
 
   return (
@@ -65,7 +66,7 @@ export default async function Home() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {enriched.map((entry) => (
-              <PackCard key={entry.pack.id} pack={entry.pack} priceCents={entry.priceCents} evCents={entry.evCents}
+              <PackCard key={entry.pack.id} pack={entry.pack} category={entry.category} priceCents={entry.priceCents} evCents={entry.evCents}
                 payoutChancePct={entry.payoutChancePct} jackpotRarity={entry.jackpotRarity}
                 jackpotCents={entry.jackpotCents} live={entry.live} currency={currency} />
             ))}
