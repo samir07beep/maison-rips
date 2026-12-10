@@ -28,20 +28,20 @@ export const BOXES = [
 
 /** Prix publics fixes en centimes d'euro, définis individuellement par box. */
 export const PRICE_BY_BOX_CENTS: Record<string, number> = {
-  "budget-comeback": 599, "lucky-off": 699, "rivals": 799,
-  "take-a-flight": 999, "bland": 1199, "simple-joys": 1499,
-  "home-alone": 1999, "minecraft": 2499, "setup-booster": 4999,
-  "snow": 7999, "great-eggspectations": 9999,
-  "sneaker-culture": 1499, "streetwear-drop": 1999, "timepieces": 7999,
-  "leather-atelier": 9999, "fine-jewels": 14999, "tech-gaming": 2999,
-  "collector-club": 3999, "daily-essentials": 999, "lifestyle-edit": 1999,
+  "budget-comeback": 599, "lucky-off": 699, "rivals": 849,
+  "take-a-flight": 999, "bland": 1149, "simple-joys": 1399,
+  "home-alone": 1799, "minecraft": 2299, "setup-booster": 4999,
+  "snow": 7999, "great-eggspectations": 8999,
+  "sneaker-culture": 1499, "streetwear-drop": 1899, "timepieces": 6999,
+  "leather-atelier": 10999, "fine-jewels": 16999, "tech-gaming": 2999,
+  "collector-club": 3999, "daily-essentials": 799, "lifestyle-edit": 2499,
 };
 
 /** Anciennes collections conservées en base : artwork et prix uniques. */
 export const LEGACY_BOX_SETTINGS: Record<string, { priceCents: number; artKey: string }> = {
-  essentiel: { priceCents: 1999, artKey: "/boxes/essentiel.svg" },
-  signature: { priceCents: 4999, artKey: "/boxes/signature.svg" },
-  icone: { priceCents: 9999, artKey: "/boxes/icone.svg" },
+  essentiel: { priceCents: 3499, artKey: "/boxes/essentiel.svg" },
+  signature: { priceCents: 5999, artKey: "/boxes/signature.svg" },
+  icone: { priceCents: 12999, artKey: "/boxes/icone.svg" },
   elite: { priceCents: 24999, artKey: "/boxes/elite.svg" },
   royale: { priceCents: 49999, artKey: "/boxes/royale.svg" },
 };
