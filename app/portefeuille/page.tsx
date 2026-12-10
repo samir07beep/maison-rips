@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
-import { createCheckoutAction } from "@/app/actions";
+import { createCryptoInvoiceAction } from "@/app/actions";
 
 export const metadata = { title: "Portefeuille" };
 
@@ -32,7 +32,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
 
       <div className="mt-5 grid grid-cols-3 gap-2">
         {[100, 300, 750].map((a) => (
-          <form key={a} action={createCheckoutAction}>
+          <form key={a} action={createCryptoInvoiceAction}>
             <input type="hidden" name="amount" value={a} />
             <button className="card w-full p-4 text-left transition hover:border-gold/40">
               <p className="label">Recharger</p>
@@ -49,7 +49,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <button className="btn">Ajouter</button>
         </div>
         <p className="mt-2 text-[10px] text-ink/30">
-          Paiement sécurisé via Stripe Checkout. Recharge en euros ; le solde est crédité uniquement après confirmation du paiement.
+          Paiement en cryptomonnaie via NOWPayments. Le solde est crédité uniquement après confirmation définitive du réseau et du prestataire.
         </p>
       </form>
 
