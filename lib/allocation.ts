@@ -69,8 +69,11 @@ export async function packOdds(packId: string) {
     ? live.reduce((a, l, i) => a + (weights[i] / total) * l.product.priceCents, 0)
     : 0;
 
-  const autoPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
-  const priceCents = pack?.priceOverrideCents ?? autoPriceCents;
+  const calculatedPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
+  const configuredPriceCents = pack ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents) : undefined;
+  const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
+  const autoPriceCents = configuredPriceCents ?? calculatedPriceCents;
+  const priceCents = validOverride ?? configuredPriceCents ?? calculatedPriceCents;
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
   const payoutChancePct = sorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
 
