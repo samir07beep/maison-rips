@@ -1,7 +1,7 @@
 import "server-only";
 import type { Pack, PackItem, Product, Brand } from "@prisma/client";
 import { prisma } from "./db";
-import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS, DEFAULT_RTP } from "./pricing";
+import { effectiveWeights, marginPct, MIN_PRICE_CENTS, DEFAULT_RTP } from "./pricing";
 import { PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "./hypedrop-clone";
 
 export async function allocate(packId: string) {
@@ -13,7 +13,8 @@ export async function allocate(packId: string) {
     });
     if (!lines.length) throw new Error("PACK_EMPTY");
 
-    const weights = effectiveWeights(lines.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}", pack?.tier ?? "");
+    const packPrice = pack?.priceOverrideCents ?? pack?.priceCents ?? 599;
+    const weights = calibratedWeights(lines, pack?.rarityWeights ?? "{}", pack?.tier ?? "", packPrice * DEFAULT_RTP);
     const total = weights.reduce((a, w) => a + w, 0);
     if (total <= 0) throw new Error("PACK_EMPTY");
 
@@ -40,6 +41,38 @@ export type PackOdds = {
 };
 
 type OddsLine = PackItem & { product: Product & { brand: Brand } };
+
+function calibratedWeights<T extends { weight: number; product: { rarity: string; priceCents: number } }>(lines: T[], weightsJson: string, tier: string, targetEvCents: number) {
+  const base = effectiveWeights(lines.map((line) => ({ rarity: line.product.rarity })), weightsJson, tier)
+    .map((weight, index) => weight * Math.max(0, lines[index].weight));
+  const values = lines.map((line) => Math.max(1, line.product.priceCents));
+  const totalBase = base.reduce((sum, weight) => sum + weight, 0);
+  if (!lines.length || totalBase <= 0) return base;
+  const scale = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const meanAt = (exponent: number) => {
+    let weightedValue = 0;
+    let total = 0;
+    for (let i = 0; i < base.length; i++) {
+      const weight = base[i] * Math.pow(values[i] / scale, -exponent);
+      weightedValue += weight * values[i];
+      total += weight;
+    }
+    return total > 0 ? weightedValue / total : 0;
+  };
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  if (targetEvCents <= minimum) return base.map((weight, i) => weight * Math.pow(values[i] / scale, -12));
+  if (targetEvCents >= maximum) return base.map((weight, i) => weight * Math.pow(values[i] / scale, 12));
+  let low = -12;
+  let high = 12;
+  for (let i = 0; i < 64; i++) {
+    const middle = (low + high) / 2;
+    if (meanAt(middle) > targetEvCents) low = middle;
+    else high = middle;
+  }
+  const exponent = (low + high) / 2;
+  return base.map((weight, i) => weight * Math.pow(values[i] / scale, -exponent));
+}
 type PackOddsResult = {
   rows: PackOdds[];
   expectedValueCents: number;
@@ -55,7 +88,12 @@ type PackOddsResult = {
 
 function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult {
   const live = lines.filter((l) => l.product.stock > 0);
-  const weights = effectiveWeights(live.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}", pack?.tier ?? "");
+  const configuredPriceCents = pack
+    ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? pack.priceCents)
+    : 599;
+  const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
+  const priceCents = validOverride ?? configuredPriceCents;
+  const weights = calibratedWeights(live, pack?.rarityWeights ?? "{}", pack?.tier ?? "", priceCents * DEFAULT_RTP);
   const total = weights.reduce((a, w) => a + w, 0);
 
   const rows: PackOdds[] = lines.map((l) => {
@@ -78,18 +116,7 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
     ? live.reduce((a, l, i) => a + (weights[i] / total) * l.product.priceCents, 0)
     : 0;
 
-  const configuredRtp = pack?.rtp ?? DEFAULT_RTP;
-  const safeRtp = Number.isFinite(configuredRtp) && configuredRtp > 0 ? Math.min(configuredRtp, DEFAULT_RTP) : DEFAULT_RTP;
-  const calculatedPriceCents = priceFromEv(expectedValueCents, safeRtp);
-  // Enforce the 90% expected house margin even when a legacy/configured price or manual override is lower.
-  const minimumSafePriceCents = Math.max(MIN_PRICE_CENTS, Math.ceil(expectedValueCents / DEFAULT_RTP));
-  const tierPrices: Record<string, number> = { "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999 };
-  const configuredPriceCents = pack
-    ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? tierPrices[pack.tier.trim().toLowerCase()])
-    : undefined;
-  const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
-  const autoPriceCents = Math.max(minimumSafePriceCents, configuredPriceCents ?? Math.max(599, calculatedPriceCents));
-  const priceCents = Math.max(minimumSafePriceCents, validOverride ?? autoPriceCents);
+  const safeRtp = DEFAULT_RTP;
   // A jackpot must be a prize that can actually be won now; exclude exhausted stock.
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
   const liveSorted = sorted.filter((r) => r.stock > 0 && r.probability > 0);
@@ -99,7 +126,7 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
     rows: sorted,
     expectedValueCents,
     priceCents,
-    autoPriceCents,
+    autoPriceCents: configuredPriceCents,
     forced: validOverride != null,
     rtp: safeRtp * 100,
     marginPct: marginPct(priceCents, expectedValueCents),
