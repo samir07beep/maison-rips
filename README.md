@@ -10,11 +10,14 @@ La commande `npm run build` génère Prisma Client puis compile Next.js. Elle ne
 
 ```bash
 npm install
-# Configure DATABASE_URL and DIRECT_URL before initializing the database.
+# Configure DATABASE_URL, DIRECT_URL, AUTH_SECRET and ADMIN_* first.
 npx prisma db push
-npm run db:seed
+npm run db:topup
+npm run admin:create
 npm run dev
+```
 
+Le seed complet (`npm run db:seed`) efface les données existantes. Réservez-le à une base jetable ou neuve; utilisez `npm run db:topup` pour les mises à jour incrémentales et `npm run admin:create` pour créer/renouveler l'administrateur sans supprimer les comptes.
 
 ## Paiements Stripe
 
