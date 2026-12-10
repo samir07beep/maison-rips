@@ -482,11 +482,10 @@ export async function topUpCatalogueAction() {
 
 export async function syncBoxMembershipsAction() {
   await logAdmin("affectations des boxes", "synchronisation des produits thématiques");
-  const result = await syncBoxMemberships(prisma);
+  await syncBoxMemberships(prisma);
   revalidatePath("/admin");
   revalidatePath("/admin/catalogue");
   revalidatePath("/paquets");
-  return result;
 }
 
 export async function seedProductsOnlyAction() {
