@@ -7,18 +7,9 @@ import { EXTRA } from "../lib/catalogue-extra";
 import { BOXES, ITEMS, MIN_BY_BOX } from "../lib/hypedrop-clone";
 import { DEFAULT_WEIGHTS, rarityFor } from "../lib/pricing";
 
-const IMG: Record<string, string[]> = {
-  acc: ["1511499767150-a48a237f0083","1572635196237-14b3f281503f","1611591437281-460bfbe1220a","1599643478518-a784e5dc4c8f"],
-  sac: ["1584917865442-de89df76afd3","1548036328-c9fa89d128fa","1594223274512-ad4803739b7c","1591561954557-26941169b49e"],
-  montre: ["1523170335258-f5ed11844a49","1524805444758-089113d48a6d","1547996160-81dfa63595aa","1587836374828-4dbafa94cf0e"],
-  basket: ["1542291026-7eec264c27ff","1600185365483-26d7a4cc7519","1595950653106-6c9ebd614d3a","1552346154-21d32810aba3"],
-  pret: ["1539533018447-63fcce2678e3","1544022613-e87ca75a784a","1608063615781-e2ef8c73d114"],
-  casquette: ["1588850561407-ed78c282e89b","1521369909029-2afed882baee"],
-  gaming: ["1593305841991-05c297ba4575","1606144042614-b2417e99c4e3","1578303512597-81e6cc155b3e","1606813907291-d86efa9b94db"],
-  tech: ["1600294037681-c80b4cb5b434","1544244015-0df4b3ffc6b0","1517336714731-489689fd1ca8","1546435770-a3e426bf472b"],
-  cartes: ["1612036782180-6f0b6cd846fe","1606509036992-1e4a6b6c5f9a"],
-  figurines: ["1587654780291-39c9404d746b","1599623560574-39d485900c95"],
-  vetement: ["1539533018447-63fcce2678e3","1551488831-00ddcb6c6bd3"],
+const EXACT_PRODUCT_IMAGES: Record<string, string> = {
+  "montre-nautilus": "https://upload.wikimedia.org/wikipedia/commons/0/04/Patek-Philippe-Nautilus-5711-1A-010-1.jpg",
+  "ps5-slim": "https://multimedia.bbycastatic.ca/multimedia/products/500x500/194/19446/19446112.jpg",
 };
 
 function imagePool(category: string | null) {
