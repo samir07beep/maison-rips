@@ -12,21 +12,6 @@ const EXACT_PRODUCT_IMAGES: Record<string, string> = {
   "ps5-slim": "https://multimedia.bbycastatic.ca/multimedia/products/500x500/194/19446/19446112.jpg",
 };
 
-function imagePool(category: string | null) {
-  const c = (category ?? "").toLowerCase();
-  if (c.includes("basket")) return IMG.basket;
-  if (c.includes("montre")) return IMG.montre;
-  if (c.includes("sac")) return IMG.sac;
-  if (c.includes("joaill")) return IMG.acc;
-  if (c.includes("prêt") || c.includes("vetement") || c.includes("vêtement")) return IMG.vetement;
-  if (c.includes("gaming") || c.includes("jeu")) return IMG.gaming;
-  if (c.includes("tech")) return IMG.tech;
-  if (c.includes("carte")) return IMG.cartes;
-  if (c.includes("figur")) return IMG.figurines;
-  if (c.includes("casquette")) return IMG.casquette;
-  return IMG.acc;
-}
-
 const hash = (pw: string) => {
   const salt = crypto.randomBytes(16).toString("hex");
   return `${salt}:${crypto.scryptSync(pw, salt, 64).toString("hex")}`;
