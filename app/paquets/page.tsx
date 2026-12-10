@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
+import { packOdds } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
 
 export const metadata = { title: "Les paquets" };
@@ -8,7 +9,7 @@ export default async function PacksPage() {
   const currency = await getCurrency();
   const packs = await prisma.pack.findMany({ where: { active: true } });
   const enriched = await Promise.all(packs.map(async (pack) => {
-    const odds = await (await import("@/lib/allocation")).packOdds(pack.id);
+    const odds = await packOdds(pack.id);
     return {
       pack, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
@@ -26,7 +27,6 @@ export default async function PacksPage() {
           <span className="pill">Probabilités visibles</span><span className="pill">Tirage côté serveur</span><span className="pill">{packs.length} boxes actives</span>
         </div>
       </div>
-
       <div className="mb-5 mt-9 flex items-end justify-between border-b border-white/10 pb-4">
         <div><p className="label-gold">Toutes les collections</p><h2 className="mt-1 text-2xl font-black text-white">Mystery boxes <span className="text-violet-300">disponibles</span></h2></div>
         <span className="text-[9px] font-bold uppercase tracking-wider text-white/35">{packs.length} résultats</span>
