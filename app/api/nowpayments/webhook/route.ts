@@ -57,12 +57,12 @@ export async function POST(request: Request) {
   const paymentStatus = String(payload.payment_status || "").toLowerCase();
   const paymentId = payload.payment_id == null ? null : String(payload.payment_id);
 
-  if (!orderId || !invoiceId || !paymentStatus) {
+  if (!orderId || !paymentStatus) {
     return NextResponse.json({ error: "Payment reference is incomplete." }, { status: 400 });
   }
 
   const payment = await prisma.payment.findUnique({ where: { id: orderId } });
-  if (!payment || payment.providerInvoiceId !== invoiceId) {
+  if (!payment || (invoiceId && payment.providerInvoiceId !== invoiceId)) {
     return NextResponse.json({ error: "Payment reference does not match." }, { status: 400 });
   }
 
