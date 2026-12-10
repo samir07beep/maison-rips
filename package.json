@@ -10,7 +10,7 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "npm install && prisma db push && npm run db:seed",
+    "setup": "npm install && prisma db push && npm run db:topup && npm run admin:create",
     "db:seed:if-empty": "tsx prisma/seed-if-empty.ts",
     "db:topup": "tsx prisma/top-up.ts",
     "images:fetch": "node scripts/fetch-product-images.mjs",
