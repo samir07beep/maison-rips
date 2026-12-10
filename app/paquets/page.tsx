@@ -10,7 +10,7 @@ export const metadata = { title: "Les paquets" };
 export default async function PacksPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category } = await searchParams;
   const currency = await getCurrency();
-  const packs = await prisma.pack.findMany({ where: { active: true } });
+  const packs = await prisma.pack.findMany({ where: { active: true, items: { some: { product: { stock: { gt: 0 } } } } } });
   const oddsByPack = await packOddsMany(packs.map((pack) => pack.id));
   const categoryMap = BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>);
   const enriched = packs.map((pack) => {
