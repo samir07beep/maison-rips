@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
-import { packOdds } from "@/lib/allocation";
+import { packOddsMany } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
 import { BOXES } from "@/lib/hypedrop-clone";
 
@@ -11,14 +11,16 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   const { category } = await searchParams;
   const currency = await getCurrency();
   const packs = await prisma.pack.findMany({ where: { active: true } });
-  const enriched = await Promise.all(packs.map(async (pack) => {
-    const odds = await packOdds(pack.id);
+  const oddsByPack = await packOddsMany(packs.map((pack) => pack.id));
+  const categoryMap = BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>);
+  const enriched = packs.map((pack) => {
+    const odds = oddsByPack.get(pack.id)!;
     return {
-      pack, category: BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>)[pack.slug], priceCents: odds.priceCents, evCents: odds.expectedValueCents,
+      pack, category: categoryMap[pack.slug], priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
-  }));
+  });
 
   const categoryMap = BOXES.reduce((map, box) => { if ("category" in box && typeof box.category === "string") map[box.slug] = box.category; return map; }, {} as Record<string, string>);
   const categories = [...new Set(Object.values(categoryMap))];
