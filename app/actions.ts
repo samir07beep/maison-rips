@@ -10,6 +10,7 @@ import { runSeed, runTopUp } from "@/prisma/seed-core";
 import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
+import { repairOfficialProductImages } from "@/lib/official-product-images";
 
 const EUR = (c: number) => c;
 
@@ -448,10 +449,27 @@ export async function deleteUserAction(formData: FormData) {
   revalidatePath("/admin/utilisateurs");
 }
 
-export async function seedCatalogueAction() {
-  await logAdmin("catalogue", "chargement complet");
-  const r = await runTopUp(prisma);
+export async function repairCatalogueAction() {
+  await logAdmin("catalogue", "réparation prix, images officielles et stock");
+  const result = await runTopUp(prisma);
+  const total = await prisma.product.count();
   revalidatePath("/", "layout");
+  revalidatePath("/admin");
+  return { total, packs: result.packs, products: result.products };
+}
+
+export async function repairCatalogueImagesBatchAction(offset: number) {
+  await requireAdmin();
+  const safeOffset = Math.max(0, Math.floor(Number(offset) || 0));
+  const result = await repairOfficialProductImages(safeOffset, 2);
+  revalidatePath("/", "layout");
+  revalidatePath("/paquets");
+  revalidatePath("/admin/catalogue");
+  return result;
+}
+
+export async function seedCatalogueAction() {
+  const r = await repairCatalogueAction();
   redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
 }
 
