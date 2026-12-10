@@ -39,6 +39,8 @@ const DOMAIN = {
   Jellycat: "jellycat.com",
   Supreme: "supremenewyork.com",
   Zegna: "zegna.com",
+  "Logitech G": "logitechg.com",
+  PlayStation: "playstation.com",
   HypeDrop: "hypedrop.com",
 };
 
