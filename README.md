@@ -13,4 +13,5 @@ npm install
 # Configure DATABASE_URL before initializing the database.
 npx prisma db push
 npm run db:seed
+npm run images:fetch -- --force
 npm run dev
