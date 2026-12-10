@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { getCurrency } from "@/lib/currency";
 import { formatPrice, formatDate } from "@/lib/format";
-import { packOdds } from "@/lib/allocation";
+import { packOddsMany } from "@/lib/allocation";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
 import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomputeRarityAction, resetWeightsAction, seedAction, seedCatalogueAction, seedProductsOnlyAction, setPackEconomyAction, setPriceOverrideAction, toggleRoleAction, toggleSuspendAction, topUpCatalogueAction, updateStockAction } from "@/app/actions";
 
@@ -41,7 +41,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const revenue = tx.filter((t) => t.type === "DEBIT" && t.note.startsWith("Sceau")).reduce((a, t) => a + t.amountCents, 0);
   const buyback = tx.filter((t) => t.type === "CREDIT" && t.note.startsWith("Rachat")).reduce((a, t) => a + t.amountCents, 0);
 
-  const oddsByPack = await Promise.all(packs.map((p) => packOdds(p.id)));
+  const oddsMap = await packOddsMany(packs.map((p) => p.id));
+  const oddsByPack = packs.map((p) => oddsMap.get(p.id)!);
 
   return (
     <section className="mx-auto max-w-5xl px-5 py-10">
