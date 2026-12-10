@@ -10,7 +10,6 @@ import { runSeed, runTopUp } from "@/prisma/seed-core";
 import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
-import { getStripe } from "@/lib/stripe";
 
 const EUR = (c: number) => c;
 
@@ -200,15 +199,15 @@ export async function itemAction(formData: FormData) {
   redirect("/collection");
 }
 
-export async function createCheckoutAction(formData: FormData) {
+export async function createCryptoInvoiceAction(formData: FormData) {
   const user = await requireUser();
   const amountCents = Math.round(Number(formData.get("amount")) * 100);
   if (!Number.isSafeInteger(amountCents) || amountCents < 1000 || amountCents > 500000) {
     redirect("/portefeuille?erreur=montant");
   }
-  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
-    redirect("/portefeuille?erreur=paiement_indisponible");
-  }
+  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
+  if (!apiKey || !ipnSecret) redirect("/portefeuille?erreur=paiement_indisponible");
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
@@ -220,26 +219,30 @@ export async function createCheckoutAction(formData: FormData) {
     data: { userId: user.id, amountCents, currency: "eur", status: "PENDING" },
   });
   try {
-    const session = await getStripe().checkout.sessions.create({
-      mode: "payment",
-      customer_email: user.email,
-      client_reference_id: user.id,
-      metadata: { paymentId: payment.id, userId: user.id },
-      payment_intent_data: { metadata: { paymentId: payment.id, userId: user.id } },
-      line_items: [{
-        quantity: 1,
-        price_data: {
-          currency: "eur",
-          unit_amount: amountCents,
-          product_data: { name: "Recharge du portefeuille Maison Rips" },
-        },
-      }],
-      success_url: `${appUrl}/portefeuille?paiement=retour`,
-      cancel_url: `${appUrl}/portefeuille?paiement=annule`,
+    const response = await fetch("https://api.nowpayments.io/v1/invoice", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        price_amount: (amountCents / 100).toFixed(2),
+        price_currency: "eur",
+        order_id: payment.id,
+        order_description: "Recharge portefeuille Maison Rips",
+        ipn_callback_url: `${appUrl}/api/nowpayments/webhook`,
+        success_url: `${appUrl}/portefeuille?paiement=retour`,
+        cancel_url: `${appUrl}/portefeuille?paiement=annule`,
+      }),
+      cache: "no-store",
     });
-    if (!session.url) throw new Error("Stripe did not return a Checkout URL.");
-    await prisma.payment.update({ where: { id: payment.id }, data: { checkoutSessionId: session.id } });
-    redirect(session.url);
+    if (!response.ok) throw new Error("NOWPayments invoice creation failed.");
+    const invoice = await response.json() as { id?: number | string; invoice_url?: string };
+    if (!invoice.id || !invoice.invoice_url || !invoice.invoice_url.startsWith("https://")) {
+      throw new Error("NOWPayments returned an invalid invoice.");
+    }
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: { providerInvoiceId: String(invoice.id) },
+    });
+    redirect(invoice.invoice_url);
   } catch (error) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
     await prisma.payment.delete({ where: { id: payment.id } }).catch(() => undefined);
