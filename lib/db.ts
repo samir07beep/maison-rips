@@ -19,4 +19,5 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["error"] : [],
   });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+// Reuse one PrismaClient across route bundles and warm Vercel serverless invocations.
+globalForPrisma.prisma = prisma;
