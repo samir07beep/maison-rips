@@ -73,7 +73,7 @@ async function ensurePacks(prisma: PrismaClient) {
     const seedPrice = b.priceCents;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
-      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w) },
+      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
       create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
     });
     ids.set(b.slug, p.id);
