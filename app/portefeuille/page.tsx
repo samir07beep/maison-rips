@@ -42,7 +42,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         ))}
       </div>
 
-      <form action={createCheckoutAction} className="card mt-3 p-4">
+      <form action={createCryptoInvoiceAction} className="card mt-3 p-4">
         <p className="label mb-2">Montant libre · EUR</p>
         <div className="flex gap-2">
           <input name="amount" type="number" min={10} max={5000} step="0.01" placeholder="Montant en euros" required />
