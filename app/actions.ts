@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
-import { allocate } from "@/lib/allocation";
+import { allocate, packOdds } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
 import { runSeed } from "@/prisma/seed-core";
 import { buybackRate, setSetting } from "@/lib/settings";
