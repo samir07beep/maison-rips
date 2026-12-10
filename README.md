@@ -1,10 +1,10 @@
 # Maison Rips
 
-Plateforme de paquets mystère de luxe — Next.js 15, TypeScript, Tailwind, Prisma, Stripe (optionnel).
+Plateforme de paquets mystère — Next.js 15, TypeScript, Tailwind, Prisma et Stripe Checkout.
 
 ## Déploiement
 
-La commande `npm run build` génère Prisma Client puis compile Next.js. Elle ne modifie plus la base de données et ne lance pas le seed pendant le build. Avant le premier déploiement, initialisez la base séparément avec `npx prisma db push` puis `npm run db:seed`. `DATABASE_URL` sert aux connexions applicatives; `DIRECT_URL` doit pointer vers l'URL PostgreSQL directe (non poolée) pour les commandes Prisma de schéma. Gardez ces deux variables dans les variables d'environnement de l'hébergeur et ne les commitez jamais.
+La commande `npm run build` génère Prisma Client puis compile Next.js. Elle ne modifie plus la base de données et ne lance pas le seed pendant le build. Avant le premier déploiement, configurez les variables de `.env.example`, appliquez le schéma avec `npx prisma db push`, puis initialisez le catalogue. Le seed complet exige `ADMIN_EMAIL` et `ADMIN_PASSWORD` (12 caractères minimum) et efface les données existantes : ne le lancez jamais sur une base de production déjà utilisée. `DATABASE_URL` sert aux connexions applicatives; `DIRECT_URL` doit pointer vers l'URL PostgreSQL directe (non poolée) pour les commandes Prisma de schéma. Gardez toutes les valeurs secrètes dans les variables d'environnement de l'hébergeur et ne les commitez jamais.
 
 ## Démarrage
 
@@ -15,6 +15,10 @@ npx prisma db push
 npm run db:seed
 npm run dev
 
+
+## Paiements Stripe
+
+La recharge du portefeuille passe par Stripe Checkout. Le solde n'est crédité qu'après réception d'un webhook Stripe signé et validé. Suivez [docs/STRIPE_SETUP.md](docs/STRIPE_SETUP.md) pour les variables, le webhook et les tests en mode test. Les recharges sont facturées en EUR.
 
 ## Enrichir le catalogue existant
 
