@@ -41,12 +41,13 @@ export const PRODUCT_SLUGS_BY_BOX: Record<string, string[]> = {
   "budget-comeback": ["voucher-003", "voucher-005", "voucher-025", "voucher-050", "voucher-100", "voucher-250", "voucher-400", "voucher-500", "voucher-1000", "voucher-1250"],
   "lucky-off": ["voucher-050", "voucher-100", "voucher-250", "voucher-400", "voucher-500", "voucher-1000", "voucher-1250"],
   "take-a-flight": ["pepsi-bottle", "canada-dry", "kraft-mac", "mcdonalds-sauce", "mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "coal-bag", "cup-pink"],
-  "setup-booster": [],
+  "setup-booster": ["logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset", "logitech-g923"],
   "great-eggspectations": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg", "charizard-ex-super-premium"],
   "collector-club": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg", "charizard-ex-super-premium"],
   "tcg-collectors": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "charizard-ex-super-premium"],
-  "tech-gaming": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
-  "tech-vault": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
+  "tech-gaming": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
+  "tech-vault": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
+  "tech-vault": ["playstation-5-pro", "logitech-g923", "logitech-g915-x", "logitech-pro-x-superlight-2", "logitech-pro-x2-headset"],
 };
 
 /** Prix publics fixes en centimes d'euro, définis individuellement par box. */
@@ -102,6 +103,11 @@ export const ITEMS: [string, string, string, string, number, number, string][] =
   ["minecraft-w10", "Minecraft: Windows 10 Edition", "Microsoft", "Jeu", 24.49, 55, `${C}Minecraft%20Windows%2010%20Edition%20Microsoft%20Digital%20Code.png`],
   ["game-pass-1m", "Xbox Game Pass Ultimate 1 mois", "Xbox", "Jeu", 24.82, 55, `${V}Xbox%20Game%20Pass%20Ultimate%201%20Month%20Xbox%20Live%20Digital%20Code.png`],
   ["gta-6-ps5", "GTA 6 PS5 PSN Digital Code", "Rockstar", "Jeu", 72.49, 25, `${C}GTA%206%20PS5%20PSN%20Digital%20Code%20(Standard%20Edition).png`],
+  ["logitech-g915-x", "Logitech G915 X LIGHTSPEED Wireless Gaming Keyboard", "Logitech G", "Accessoire", 169.99, 8, ""],
+  ["logitech-pro-x-superlight-2", "Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse", "Logitech G", "Accessoire", 104.99, 12, ""],
+  ["logitech-pro-x2-headset", "Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset", "Logitech G", "Accessoire", 159.99, 8, ""],
+  ["logitech-g923", "Logitech G923 TRUEFORCE Racing Wheel", "Logitech G", "Accessoire", 259.99, 3, ""],
+  ["playstation-5-pro", "PlayStation 5 Pro Console 2 TB", "PlayStation", "Jeu", 899.99, 2, ""],
   ["mcdonalds-sauce", "Nether Flame Sauce", "McDonald's", "Snack", 1, 180, `${C}images/McDonalds%20x%20Minecraft%20Nether%20Flame%20Sauce%20high_quality.png`],
   ["pepsi-bottle", "Pepsi-Cola Soda Bottle", "Pepsi", "Snack", 2.31, 160, `${C}Pepsi-Cola%20Soda%20Bottle.png`],
   ["jr-hamburger", "Jr. Hamburger", "McDonald's", "Snack", 2.99, 150, `${C}Jr.%20Hamburger%20high_quality.png`],
