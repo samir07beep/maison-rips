@@ -64,6 +64,13 @@ export async function logoutAction() {
   redirect("/");
 }
 
+export async function setLocaleAction(formData: FormData) {
+  const v = String(formData.get("locale") || "fr");
+  const jar = await cookies();
+  jar.set("mr_lang", v === "en" ? "en" : "fr", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/", "layout");
+}
+
 export async function setCurrencyAction(formData: FormData) {
   const value = String(formData.get("currency") || "EUR");
   const jar = await cookies();
