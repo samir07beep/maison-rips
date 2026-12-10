@@ -50,14 +50,11 @@ function allRows(): Row[] {
 
 function picker() {
   return (slug: string, categoryOrImage: string | null, image?: string | null) => {
-    const category = image === undefined ? "Accessoires" : categoryOrImage;
     const img = image === undefined ? categoryOrImage : image;
     const own = localFile(slug);
-    if (img) return JSON.stringify(own ? [own, img] : [img]);
-    const pool = imagePool(category);
-    const offset = [...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0) % pool.length;
-    const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
-    return JSON.stringify(own ? [own, ...rotated] : rotated);
+    const exact = img ?? EXACT_PRODUCT_IMAGES[slug] ?? null;
+    const urls = exact ? [exact] : [];
+    return JSON.stringify(own ? [own, ...urls] : urls);
   };
 }
 
