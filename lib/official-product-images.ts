@@ -41,7 +41,7 @@ function decodeTarget(raw: string) {
   try {
     const parsed = new URL(raw.replace(/&amp;/g,"&"), "https://duckduckgo.com");
     const target = parsed.searchParams.get("uddg") || parsed.searchParams.get("url");
-    return target ? decodeURIComponent(target) : parsed.toString();
+    return target || parsed.toString();
   } catch { return ""; }
 }
 function officialHost(url: string, domains: string[]) {
@@ -100,9 +100,9 @@ async function findOfficialImage(brand: string, name: string, slug: string): Pro
     ...queries.map((q) => fetchText("https://www.bing.com/search?q=" + encodeURIComponent(q), 9000)),
     ...queries.map((q) => fetchText("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), 9000)),
   ]);
-  const candidates = [...new Set(searches.flatMap((s) => s ? resultLinks(s.text) : []).filter((u) => officialHost(u, domains)))].slice(0, 8);
-  for (const pageUrl of candidates) {
-    const page = await fetchText(pageUrl, 8000);
+  const candidates = [...new Set(searches.flatMap((s) => s ? resultLinks(s.text) : []).filter((u) => officialHost(u, domains)))].slice(0, 3);
+  const pages = await Promise.all(candidates.map((url) => fetchText(url, 7000)));
+  for (const page of pages) {
     if (!page || !relevantPage(page.text, name)) continue;
     const image = pageImage(page.text, page.url);
     if (image) return image;
