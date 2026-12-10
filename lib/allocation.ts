@@ -1,4 +1,5 @@
 import "server-only";
+import type { Pack, PackItem, Product, Brand } from "@prisma/client";
 import { prisma } from "./db";
 import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS } from "./pricing";
 import { PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "./hypedrop-clone";
@@ -38,13 +39,21 @@ export type PackOdds = {
   condition: string; rarity: string; priceCents: number; stock: number; probability: number;
 };
 
-export async function packOdds(packId: string) {
-  const pack = await prisma.pack.findUnique({ where: { id: packId } });
-  const lines = await prisma.packItem.findMany({
-    where: { packId },
-    include: { product: { include: { brand: true } } },
-  });
+type OddsLine = PackItem & { product: Product & { brand: Brand } };
+type PackOddsResult = {
+  rows: PackOdds[];
+  expectedValueCents: number;
+  priceCents: number;
+  autoPriceCents: number;
+  forced: boolean;
+  rtp: number;
+  marginPct: number;
+  payoutChancePct: number;
+  jackpot: PackOdds | null;
+  liveOutcomes: number;
+};
 
+function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult {
   const live = lines.filter((l) => l.product.stock > 0);
   const weights = effectiveWeights(live.map((l) => ({ rarity: l.product.rarity })), pack?.rarityWeights ?? "{}", pack?.tier ?? "");
   const total = weights.reduce((a, w) => a + w, 0);
@@ -70,8 +79,10 @@ export async function packOdds(packId: string) {
     : 0;
 
   const calculatedPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
-  const TIER_PRICE_CENTS: Record<string, number> = { "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999 };
-  const configuredPriceCents = pack ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? TIER_PRICE_CENTS[pack.tier.trim().toLowerCase()]) : undefined;
+  const tierPrices: Record<string, number> = { "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999 };
+  const configuredPriceCents = pack
+    ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? tierPrices[pack.tier.trim().toLowerCase()])
+    : undefined;
   const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
   const autoPriceCents = configuredPriceCents ?? Math.max(599, calculatedPriceCents);
   const priceCents = validOverride ?? autoPriceCents;
@@ -90,4 +101,30 @@ export async function packOdds(packId: string) {
     jackpot: sorted[0] ?? null,
     liveOutcomes: live.length,
   };
+}
+
+/** Fetch every active pack and its products in two queries instead of N+1 queries. */
+export async function packOddsMany(packIds: string[]) {
+  if (!packIds.length) return new Map<string, PackOddsResult>();
+  const [packs, lines] = await Promise.all([
+    prisma.pack.findMany({ where: { id: { in: packIds } } }),
+    prisma.packItem.findMany({
+      where: { packId: { in: packIds } },
+      include: { product: { include: { brand: true } } },
+    }),
+  ]);
+  const grouped = new Map<string, OddsLine[]>();
+  for (const line of lines as OddsLine[]) {
+    const bucket = grouped.get(line.packId) ?? [];
+    bucket.push(line);
+    grouped.set(line.packId, bucket);
+  }
+  return new Map(packs.map((pack) => [pack.id, calculatePackOdds(pack, grouped.get(pack.id) ?? [])]));
+}
+
+export async function packOdds(packId: string): Promise<PackOddsResult> {
+  const result = await packOddsMany([packId]);
+  const odds = result.get(packId);
+  if (!odds) throw new Error("PACK_NOT_FOUND");
+  return odds;
 }
