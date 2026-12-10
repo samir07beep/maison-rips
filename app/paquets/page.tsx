@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
 import { packOdds } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
+import { BOXES } from "@/lib/hypedrop-clone";
 
 export const metadata = { title: "Les paquets" };
 
@@ -11,7 +12,7 @@ export default async function PacksPage() {
   const enriched = await Promise.all(packs.map(async (pack) => {
     const odds = await packOdds(pack.id);
     return {
-      pack, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
+      pack, category: BOXES.find((b) => b.slug === pack.slug)?.category, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
@@ -33,7 +34,7 @@ export default async function PacksPage() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {enriched.map((entry) => (
-          <PackCard key={entry.pack.id} pack={entry.pack} priceCents={entry.priceCents} evCents={entry.evCents}
+          <PackCard key={entry.pack.id} pack={entry.pack} category={entry.category} priceCents={entry.priceCents} evCents={entry.evCents}
             payoutChancePct={entry.payoutChancePct} jackpotRarity={entry.jackpotRarity}
             jackpotCents={entry.jackpotCents} live={entry.live} currency={currency} />
         ))}
