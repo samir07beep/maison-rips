@@ -48,7 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <span className="pill pill-gold">Exploitation</span>
       <h1 className="h-display mt-3 text-2xl">Console</h1>
 
-      {seed === "ok" && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">Catalogue régénéré : {sk} paquets, {sp} pièces.</p>}
+      {seed === "ok" && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">Catalogue synchronisé : {sk} boxes, {sp} produits.</p>}
       {seed === "skip" && <p className="mt-3 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-[11px]">Catalogue déjà présent. Utilise « Régénérer » pour écraser.</p>}
 
       <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
@@ -56,7 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         
         <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <form action={seedCatalogueAction}><button className="btn btn-sm">Charger le catalogue complet</button></form>
+          <form action={topUpCatalogueAction}><button className="btn btn-sm">Synchroniser les nouvelles boxes et images</button></form>
           <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter les pièces manquantes</button></form>
           <form action={recomputeRarityAction}><button className="btn btn-sm btn-ghost">Recalculer les raretés</button></form>
           <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
