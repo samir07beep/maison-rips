@@ -9,6 +9,6 @@ const BOX: Record<string, string> = {
 };
 
 export function boxArt(key: string, w = 700) {
-  if (key.startsWith("http")) return key;
+  if (key.startsWith("http") || key.startsWith("/")) return key;
   return `${CDN}${BOX[key] ?? BOX.default}?auto=format&w=${w}`;
 }
