@@ -1,5 +1,6 @@
 export const MIN_PRICE_CENTS = 100;
-export const DEFAULT_RTP = 0.4;
+export const DEFAULT_RTP = 0.1;
+export const MAX_RTP = 0.1;
 
 export const DEFAULT_WEIGHTS: Record<string, Record<string, number>> = {
   entrée: { COMMUN: 100, PEU_COMMUN: 12, RARE: 2, EPIQUE: 0.3, LEGENDAIRE: 0.03, MYTHIQUE: 0.004 },
@@ -40,7 +41,7 @@ function roundPrice(cents: number) {
 }
 
 export function priceFromEv(evCents: number, rtp: number) {
-  const r = rtp > 0 && rtp < 1 ? rtp : DEFAULT_RTP;
+  const r = Number.isFinite(rtp) && rtp > 0 ? Math.min(rtp, MAX_RTP) : DEFAULT_RTP;
   return Math.max(MIN_PRICE_CENTS, roundPrice(evCents / r));
 }
 
