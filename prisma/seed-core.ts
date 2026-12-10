@@ -62,7 +62,9 @@ function picker() {
     const own = localFile(slug);
     if (img) return JSON.stringify(own ? [own, img] : [img]);
     const pool = imagePool(category);
-    return JSON.stringify(own ? [own, ...pool] : pool);
+    const offset = [...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0) % pool.length;
+    const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+    return JSON.stringify(own ? [own, ...rotated] : rotated);
   };
 }
 
