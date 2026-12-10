@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "./db";
-import { effectiveWeights, marginPct, priceFromEv } from "./pricing";
+import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS } from "./pricing";
 
 export async function allocate(packId: string) {
   return prisma.$transaction(async (tx) => {
@@ -69,7 +69,7 @@ export async function packOdds(packId: string) {
     : 0;
 
   const autoPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
-  const priceCents = pack?.priceOverrideCents ?? autoPriceCents;
+  const priceCents = Math.max(MIN_PRICE_CENTS, pack?.priceOverrideCents ?? autoPriceCents);
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
   const payoutChancePct = sorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
 
