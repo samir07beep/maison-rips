@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
-import { ITEMS } from "@/lib/hypedrop-clone";
+import { ITEMS, BOXES, PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "@/lib/hypedrop-clone";
+import { DEFAULT_RTP } from "@/lib/pricing";
 import { EXTRA } from "@/lib/catalogue-extra";
 import { FILLER } from "@/lib/filler";
 import { rarityFor } from "@/lib/pricing";
@@ -49,7 +50,24 @@ export async function addMissingCatalogueProducts(prisma: PrismaClient) {
     created++;
   }
 
-  // This synchronizes box membership only; existing product prices, images and stock are untouched.
+  // Rebuild memberships from curated theme rules without changing existing product prices, images,
+  // stock, orders, customer balances or collection items.
   await syncBoxMemberships(prisma);
-  return { products: created };
+
+  for (const box of BOXES) {
+    const packPrice = PRICE_BY_BOX_CENTS[box.slug] ?? LEGACY_BOX_SETTINGS[box.slug]?.priceCents;
+    if (!packPrice) continue;
+    await prisma.pack.updateMany({
+      where: { slug: box.slug },
+      data: { priceCents: packPrice, priceOverrideCents: null, rtp: DEFAULT_RTP },
+    });
+  }
+
+  const knownSlugs = BOXES.map((box) => box.slug);
+  const disabled = await prisma.pack.updateMany({
+    where: { slug: { notIn: knownSlugs } },
+    data: { active: false },
+  });
+  const activeBoxes = await prisma.pack.count({ where: { active: true } });
+  return { products: created, boxes: BOXES.length, activeBoxes, disabledBoxes: disabled.count };
 }
