@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { allocate, packOdds } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
-import { runSeed, runTopUp } from "@/prisma/seed-core";
+import { runSeed, runTopUp, syncBoxMemberships } from "@/prisma/seed-core";
 import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
@@ -478,6 +478,15 @@ export async function topUpCatalogueAction() {
   const r = await runTopUp(prisma);
   revalidatePath("/", "layout");
   redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
+}
+
+export async function syncBoxMembershipsAction() {
+  await logAdmin("affectations des boxes", "synchronisation des produits thématiques");
+  const result = await syncBoxMemberships(prisma);
+  revalidatePath("/admin");
+  revalidatePath("/admin/catalogue");
+  revalidatePath("/paquets");
+  return result;
 }
 
 export async function seedProductsOnlyAction() {
