@@ -23,6 +23,14 @@ const DOMAINS: Record<string, string[]> = {
   Supreme:["supremenewyork.com"], Zegna:["zegna.com"], HypeDrop:["hypedrop.com"],
 };
 
+const PRODUCT_PAGE_OVERRIDES: Record<string, string> = {
+  "logitech-g915-x": "https://www.logitechg.com/en-eu/shop/p/g915-x-wireless-mechanical-gaming-keyboard.920-012690",
+  "logitech-pro-x-superlight-2": "https://www.logitechg.com/en-eu/shop/p/pro-x2-superlight-wireless-mouse.910-006638",
+  "logitech-pro-x2-headset": "https://www.logitechg.com/en-eu/shop/p/pro-x-2-wireless-headset.981-001263",
+  "logitech-g923": "https://www.logitechg.com/fr-fr/shop/p/g923-trueforce-sim-racing-wheel.941-000149",
+  "playstation-5-pro": "https://www.playstation.com/en-gb/ps5/playstation-5-pro-console/",
+};
+
 const STOP = new Set(["the","and","de","la","le","les","des","du","en","avec","pour","sac","lot","mini","new","air","pour"]);
 const UA = "Mozilla/5.0 (compatible; MaisonRipsCatalogueBot/2.0)";
 const tokens = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
@@ -134,6 +142,14 @@ async function findOfficialImage(brand: string, name: string, slug: string): Pro
   let domains = DOMAINS[brand] || [];
   if (slug === "gta-6-ps5" || /\b(ps5|psn)\b/i.test(name)) domains = [...new Set([...domains, "playstation.com", "direct.playstation.com"])];
   if (!domains.length) return null;
+  const override = PRODUCT_PAGE_OVERRIDES[slug];
+  if (override) {
+    const page = await fetchText(override, 9000);
+    if (page && officialHost(page.url, domains) && relevantPage(page.text, name)) {
+      const image = pageImage(page.text, page.url);
+      if (image) return image;
+    }
+  }
   const queries = domains.map((domain) => `${brand} ${name} site:${domain}`);
   // Try Bing and DuckDuckGo; only accept result URLs on the brand's official domains.
   const searches = await Promise.all([
