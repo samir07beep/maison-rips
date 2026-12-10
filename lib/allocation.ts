@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "./db";
-import { effectiveWeights, marginPct, priceFromEv } from "./pricing";
+import { effectiveWeights, marginPct, priceFromEv, MIN_PRICE_CENTS } from "./pricing";
+import { PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "./hypedrop-clone";
 
 export async function allocate(packId: string) {
   return prisma.$transaction(async (tx) => {
@@ -78,7 +79,7 @@ export async function packOdds(packId: string) {
     expectedValueCents,
     priceCents,
     autoPriceCents,
-    forced: pack?.priceOverrideCents != null,
+    forced: validOverride != null,
     rtp: (pack?.rtp ?? 0.6) * 100,
     marginPct: marginPct(priceCents, expectedValueCents),
     payoutChancePct,
