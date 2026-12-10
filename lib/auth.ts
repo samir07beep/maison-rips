@@ -43,7 +43,8 @@ export async function currentUser() {
   if (!raw) return null;
   const [id, sig] = raw.split(".");
   if (!id || sig !== sign(id)) return null;
-  return prisma.user.findUnique({ where: { id } });
+  const user = await prisma.user.findUnique({ where: { id } });
+  return user && !user.suspended ? user : null;
 }
 
 export async function requireUser() {
