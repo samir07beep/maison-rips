@@ -21,8 +21,8 @@ const IMG: Record<string, string[]> = {
   vetement: ["1539533018447-63fcce2678e3","1551488831-00ddcb6c6bd3"],
 };
 
-function imagePool(category: string) {
-  const c = category.toLowerCase();
+function imagePool(category: string | null) {
+  const c = (category ?? "").toLowerCase();
   if (c.includes("basket")) return IMG.basket;
   if (c.includes("montre")) return IMG.montre;
   if (c.includes("sac")) return IMG.sac;
