@@ -13,7 +13,16 @@ export const BOXES = [
   { slug: "minecraft", name: "Minecraft", tier: "Icône", tagline: "LEGO, codes jeu et goodies.", artKey: `${C}HypeDrop_Minecraft.png`, rtp: 0.38 },
   { slug: "setup-booster", name: "Setup Booster", tier: "Élite", tagline: "Périphériques et matériel de bureau.", artKey: `${C}images/HypeDrop_Setup%20booster_Box_Design_Export.png`, rtp: 0.34 },
   { slug: "snow", name: "Snow", tier: "Élite", tagline: "Blanc, froid, tranchant. Horlogerie et joaillerie.", artKey: `${C}images/boxes/HypeDrop_SNOW.png`, rtp: 0.33 },
-  { slug: "great-eggspectations", name: "Great Eggspectations", tier: "Royale", tagline: "Le coffre. Pièces à l'unité.", artKey: `${C}HypeDrop_GREAT-EGGSPECTATIONS.png`, rtp: 0.30 },
+  { slug: "great-eggspectations", name: "Great Eggspectations", tier: "Royale", category: "Cartes & collectibles", categories: ["Cartes", "Figurines", "Goodies"], tagline: "Le coffre. Pièces à l'unité.", artKey: `${C}HypeDrop_GREAT-EGGSPECTATIONS.png`, rtp: 0.30 },
+  { slug: "sneaker-culture", name: "Sneaker Culture", tier: "Entrée", category: "Sneakers", categories: ["Baskets"], tagline: "Sneakers, éditions iconiques et accessoires de chaussure.", artKey: "/boxes/sneakers.svg", rtp: 0.48 },
+  { slug: "streetwear-drop", name: "Streetwear Drop", tier: "Signature", category: "Streetwear", categories: ["Vêtement", "Prêt-à-porter", "Accessoires"], tagline: "Essentiels streetwear, pièces casual et accessoires.", artKey: "/boxes/streetwear.svg", rtp: 0.44 },
+  { slug: "timepieces", name: "Timepieces", tier: "Élite", category: "Montres", categories: ["Montres"], tagline: "Montres sport, classiques et belles complications.", artKey: "/boxes/watches.svg", rtp: 0.38 },
+  { slug: "leather-atelier", name: "Leather Atelier", tier: "Icône", category: "Maroquinerie", categories: ["Sacs"], tagline: "Sacs, pochettes et maroquinerie de maisons.", artKey: "/boxes/leather.svg", rtp: 0.40 },
+  { slug: "fine-jewels", name: "Fine Jewels", tier: "Royale", category: "Joaillerie", categories: ["Joaillerie"], tagline: "Bijoux, bracelets et pièces précieuses.", artKey: "/boxes/jewelry.svg", rtp: 0.32 },
+  { slug: "tech-gaming", name: "Tech & Gaming", tier: "Signature", category: "Tech & gaming", categories: ["Jeu", "Goodies"], tagline: "Gaming, codes numériques et accessoires tech.", artKey: "/boxes/tech.svg", rtp: 0.43 },
+  { slug: "collector-club", name: "Collector Club", tier: "Icône", category: "Collectibles", categories: ["Cartes", "Figurines", "Goodies"], tagline: "Cartes à collectionner, figurines et objets de collection.", artKey: "/boxes/collectibles.svg", rtp: 0.39 },
+  { slug: "daily-essentials", name: "Daily Essentials", tier: "Entrée", category: "Accessoires", categories: ["Accessoires", "Accessoire"], tagline: "Petits accessoires et essentiels du quotidien.", artKey: "/boxes/accessories.svg", rtp: 0.48 },
+  { slug: "lifestyle-edit", name: "Lifestyle Edit", tier: "Signature", category: "Lifestyle", categories: ["Snack", "Vêtement", "Prêt-à-porter", "Goodies"], tagline: "Objets lifestyle, vêtements et idées cadeaux.", artKey: "/boxes/lifestyle.svg", rtp: 0.43 },
 ];
 
 /** Produits relevés sur HypeDrop, avec leur visuel d'origine. */
