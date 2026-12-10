@@ -90,8 +90,10 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
   const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
   const autoPriceCents = Math.max(minimumSafePriceCents, configuredPriceCents ?? Math.max(599, calculatedPriceCents));
   const priceCents = Math.max(minimumSafePriceCents, validOverride ?? autoPriceCents);
+  // A jackpot must be a prize that can actually be won now; exclude exhausted stock.
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
-  const payoutChancePct = sorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
+  const liveSorted = sorted.filter((r) => r.stock > 0 && r.probability > 0);
+  const payoutChancePct = liveSorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
 
   return {
     rows: sorted,
@@ -102,7 +104,7 @@ function calculatePackOdds(pack: Pack | null, lines: OddsLine[]): PackOddsResult
     rtp: safeRtp * 100,
     marginPct: marginPct(priceCents, expectedValueCents),
     payoutChancePct,
-    jackpot: sorted[0] ?? null,
+    jackpot: liveSorted[0] ?? null,
     liveOutcomes: live.length,
   };
 }
