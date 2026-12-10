@@ -32,8 +32,9 @@ export default async function Home() {
   });
 
   const categories = [
-    ["Sneakers", "01"], ["Streetwear", "02"], ["Montres", "03"],
-    ["Maroquinerie", "04"], ["Tech", "05"], ["Collectibles", "06"], ["Joaillerie", "07"], ["Tech & Gaming", "08"], ["Lifestyle", "09"],
+    ["Sneakers", "01", "Sneakers"], ["Streetwear", "02", "Streetwear"], ["Montres", "03", "Montres"],
+    ["Maroquinerie", "04", "Maroquinerie"], ["Tech & Gaming", "05", "Tech & gaming"],
+    ["Collectibles", "06", "Collectibles"], ["Joaillerie", "07", "Joaillerie"], ["Lifestyle", "08", "Lifestyle"],
   ];
 
   return (
@@ -52,8 +53,8 @@ export default async function Home() {
             <Link href="/marche" className="text-[9px] font-bold uppercase tracking-wider text-violet-300 hover:text-white">Voir le marché ↗</Link>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {categories.map(([name, number], i) => (
-              <Link key={name} href="/paquets" className="group flex items-center justify-between rounded-xl border border-white/10 bg-gradient-to-br from-white/[.07] to-white/[.015] px-3 py-4 transition hover:-translate-y-0.5 hover:border-violet-400/40 hover:bg-violet-500/10">
+            {categories.map(([name, number, category]) => (
+              <Link key={name} href={`/paquets?category=${encodeURIComponent(category)}`} className="group flex items-center justify-between rounded-xl border border-white/10 bg-gradient-to-br from-white/[.07] to-white/[.015] px-3 py-4 transition hover:-translate-y-0.5 hover:border-violet-400/40 hover:bg-violet-500/10">
                 <span className="text-[10px] font-extrabold uppercase tracking-[.12em] text-white/75 group-hover:text-white">{name}</span>
                 <span className="text-[8px] font-bold text-violet-300/60">{number}</span>
               </Link>
