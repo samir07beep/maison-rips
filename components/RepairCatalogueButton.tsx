@@ -14,13 +14,13 @@ export default function RepairCatalogueButton() {
     if (busy) return;
     setBusy(true);
     setError("");
-    setStatus("Synchronisation des prix, du stock et des boxes…");
+    setStatus("Préparation de la recherche des images officielles…");
     try {
       const setup = await repairCatalogueAction();
       let offset = 0;
       let updated = 0;
       let failed = 0;
-      setStatus(`Catalogue synchronisé. Recherche des images officielles : 0/${setup.total}`);
+      setStatus(`Recherche sur les sites officiels : 0/${setup.total}`);
       while (offset < setup.total) {
         const batch = await repairCatalogueImagesBatchAction(offset);
         if (batch.processed === 0) break;
@@ -42,7 +42,7 @@ export default function RepairCatalogueButton() {
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={run} disabled={busy} className="btn btn-sm disabled:cursor-wait disabled:opacity-60">
-        {busy ? "Réparation en cours…" : "Réparer prix, images et stock catalogue"}
+        {busy ? "Réparation en cours…" : "Rechercher et réparer les images officielles"}
       </button>
       {status && <p aria-live="polite" className="text-[10px] leading-5 text-emerald-300">{status}</p>}
       {error && <p role="alert" className="text-[10px] leading-5 text-rose-300">{error}</p>}
