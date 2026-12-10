@@ -188,7 +188,7 @@ export async function runSeed(prisma: PrismaClient) {
       data: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
-        stock, imageKeys: img(slug, url), brandId: brands.get(brand)!,
+        stock, imageKeys: img(slug, cat, url), brandId: brands.get(brand)!,
       },
     });
     made.push({ slug, id: p.id, eur });
