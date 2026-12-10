@@ -14,7 +14,27 @@ const IMG: Record<string, string[]> = {
   basket: ["1542291026-7eec264c27ff","1600185365483-26d7a4cc7519","1595950653106-6c9ebd614d3a","1552346154-21d32810aba3"],
   pret: ["1539533018447-63fcce2678e3","1544022613-e87ca75a784a","1608063615781-e2ef8c73d114"],
   casquette: ["1588850561407-ed78c282e89b","1521369909029-2afed882baee"],
+  gaming: ["1593305841991-05c297ba4575","1606144042614-b2417e99c4e3","1578303512597-81e6cc155b3e","1606813907291-d86efa9b94db"],
+  tech: ["1600294037681-c80b4cb5b434","1544244015-0df4b3ffc6b0","1517336714731-489689fd1ca8","1546435770-a3e426bf472b"],
+  cartes: ["1612036782180-6f0b6cd846fe","1606509036992-1e4a6b6c5f9a"],
+  figurines: ["1587654780291-39c9404d746b","1599623560574-39d485900c95"],
+  vetement: ["1539533018447-63fcce2678e3","1551488831-00ddcb6c6bd3"],
 };
+
+function imagePool(category: string) {
+  const c = category.toLowerCase();
+  if (c.includes("basket")) return IMG.basket;
+  if (c.includes("montre")) return IMG.montre;
+  if (c.includes("sac")) return IMG.sac;
+  if (c.includes("joaill")) return IMG.acc;
+  if (c.includes("prêt") || c.includes("vetement") || c.includes("vêtement")) return IMG.vetement;
+  if (c.includes("gaming") || c.includes("jeu")) return IMG.gaming;
+  if (c.includes("tech")) return IMG.tech;
+  if (c.includes("carte")) return IMG.cartes;
+  if (c.includes("figur")) return IMG.figurines;
+  if (c.includes("casquette")) return IMG.casquette;
+  return IMG.acc;
+}
 
 const hash = (pw: string) => {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -38,14 +58,11 @@ function allRows(): Row[] {
 }
 
 function picker() {
-  let cursor = 0;
-  return (slug: string, img: string | null) => {
+  return (slug: string, category: string, img: string | null) => {
     const own = localFile(slug);
     if (img) return JSON.stringify(own ? [own, img] : [img]);
-    const pool = IMG.acc;
-    const out = [0, 1, 2].map((i) => pool[(cursor + i) % pool.length]);
-    cursor += 3;
-    return JSON.stringify(own ? [own, ...out] : out);
+    const pool = imagePool(category);
+    return JSON.stringify(own ? [own, ...pool] : pool);
   };
 }
 
@@ -115,10 +132,10 @@ export async function runTopUp(prisma: PrismaClient) {
   const made: { slug: string; id: string; eur: number }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
-    const imageKeys = img(slug, url);
+    const imageKeys = img(slug, cat, url);
     const p = await prisma.product.upsert({
       where: { slug },
-      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur) },
+      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys },
       create: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
