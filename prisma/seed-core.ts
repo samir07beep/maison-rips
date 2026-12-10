@@ -173,7 +173,7 @@ export async function runSeed(prisma: PrismaClient) {
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
-  const made: { slug: string; id: string; eur: number }[] = [];
+  const made: { slug: string; id: string; eur: number; category: string }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
     const p = await prisma.product.create({
@@ -183,10 +183,11 @@ export async function runSeed(prisma: PrismaClient) {
         stock, imageKeys: img(slug, url), brandId: brands.get(brand)!,
       },
     });
-    made.push({ slug, id: p.id, eur });
+    made.push({ slug, id: p.id, eur, category: cat });
   }
 
   const packIds = await ensurePacks(prisma);
+  await syncExistingPacks(prisma);
   await ensureMembership(prisma, made, packIds);
 
   for (const slug of ["melange-sweater", "gta-6-ps5", "nerf-takedown"]) {
