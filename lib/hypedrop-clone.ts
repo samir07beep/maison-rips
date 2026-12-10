@@ -29,6 +29,26 @@ export const BOXES = [
 ];
 
 
+/**
+ * Affectations thématiques strictes. Les slugs sont des exceptions explicites :
+ * ils évitent qu'une catégorie générique (ex. Goodies) fasse entrer un article hors thème.
+ */
+export const PRODUCT_SLUGS_BY_BOX: Record<string, string[]> = {
+  "home-alone": ["home-alone-dlc"],
+  "minecraft": ["minecraft-dungeons", "minecraft-w10", "lego-minecraft", "mcdonalds-sauce"],
+  "sneaker-culture": ["sticker-logo", "sticker-set", "lacets-premium", "semelles", "chaussettes-run", "chaussettes-trio", "chaussettes-crew-trio", "chaussettes-sport-trio", "socks-court", "socks-arch"],
+  "fine-jewels": ["bracelet-clou-fin", "bague-coco-crush", "boucles-oreilles-perles", "collier-alhambra", "bracelet-cordon-h", "bracelet-cordon", "bracelet-acier", "bague-argent", "collier-chaine", "boucles-clou"],
+  "budget-comeback": ["voucher-003", "voucher-005", "voucher-025", "voucher-050", "voucher-100", "voucher-250"],
+  "lucky-off": ["voucher-050", "voucher-100", "voucher-250", "voucher-400", "voucher-500", "voucher-1000", "voucher-1250"],
+  "take-a-flight": ["pepsi-bottle", "canada-dry", "kraft-mac", "mcdonalds-sauce", "mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "coal-bag", "cup-pink"],
+  "setup-booster": [],
+  "great-eggspectations": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg"],
+  "collector-club": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin", "lego-minecraft", "jellycat-egg"],
+  "tcg-collectors": ["mtg-marshmallow", "mamoswine-ex", "dudunsparce-ex", "bellibolt-ex", "iron-leaves", "spike-energy", "amarys-sv", "sylveon-tech-sticker", "sylveon-mini-tin"],
+  "tech-gaming": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
+  "tech-vault": ["rad-steam", "endless-space", "escapists-2", "dirt-rally", "simcity-4", "evil-within", "tomb-raider", "minecraft-dungeons", "minecraft-w10", "game-pass-1m", "gta-6-ps5"],
+};
+
 /** Prix publics fixes en centimes d'euro, définis individuellement par box. */
 export const PRICE_BY_BOX_CENTS: Record<string, number> = {
   "budget-comeback": 599, "lucky-off": 699, "rivals": 849,
