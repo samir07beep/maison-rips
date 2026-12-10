@@ -7,6 +7,7 @@ import { packOdds } from "@/lib/allocation";
 import { currentUser } from "@/lib/auth";
 import { buyPackAction } from "@/app/actions";
 import { unsplash } from "@/lib/images";
+import { RARITY_CLASS, RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
 
 const ART: Record<string, string> = {
   sac: "1584917865442-de89df76afd3", montre: "1523170335258-f5ed11844a49",
@@ -28,6 +29,11 @@ export default async function PackDetail({ params, searchParams }: {
 
   const odds = await packOdds(pack.id);
   const prices = odds.rows.map((r) => r.priceCents);
+  const byRarity = RARITY_ORDER.map((r) => ({
+    rarity: r,
+    share: odds.rows.filter((x) => x.rarity === r).reduce((a, x) => a + x.probability, 0),
+    count: odds.rows.filter((x) => x.rarity === r).length,
+  })).filter((x) => x.count > 0);
 
   return (
     <>
@@ -47,9 +53,15 @@ export default async function PackDetail({ params, searchParams }: {
             <span className="pill pill-gold">Collection {pack.tier}</span>
             <h1 className="h-display mt-3 text-3xl">{pack.name}</h1>
             <p className="mt-2 text-[13px] text-white/50">{pack.tagline}</p>
+
             <div className="mt-4">
-              <div className="kv"><span className="kv-k">Prix</span><span className="font-semibold">{formatPrice(pack.priceCents, currency)}</span></div>
+              <div className="kv">
+                <span className="kv-k">Prix{odds.forced ? " (fixé par le bureau)" : ""}</span>
+                <span className="font-semibold">{formatPrice(odds.priceCents, currency)}</span>
+              </div>
               <div className="kv"><span className="kv-k">Valeur attendue</span><span className="font-semibold text-gold">{formatPrice(odds.expectedValueCents, currency)}</span></div>
+              <div className="kv"><span className="kv-k">Marge maison</span><span>{odds.marginPct.toFixed(0)} %</span></div>
+              <div className="kv"><span className="kv-k">Chance de dépasser le prix</span><span className="text-gold">{odds.payoutChancePct.toFixed(1)} %</span></div>
               <div className="kv"><span className="kv-k">Amplitude</span><span>{formatPrice(Math.min(...prices), currency)} – {formatPrice(Math.max(...prices), currency)}</span></div>
               <div className="kv"><span className="kv-k">Issues</span><span>{odds.liveOutcomes} en stock</span></div>
             </div>
@@ -60,18 +72,27 @@ export default async function PackDetail({ params, searchParams }: {
 
             <form action={buyPackAction} className="mt-4">
               <input type="hidden" name="slug" value={pack.slug} />
-              {user ? (
-                <button className="btn w-full">Ouvrir pour {formatPrice(pack.priceCents, currency)}</button>
-              ) : (
-                <Link href="/connexion" className="btn w-full">Se connecter pour ouvrir</Link>
-              )}
+              {user
+                ? <button className="btn w-full">Ouvrir pour {formatPrice(odds.priceCents, currency)}</button>
+                : <Link href="/connexion" className="btn w-full">Se connecter pour ouvrir</Link>}
             </form>
-            <p className="mt-2 text-center text-[10px] text-white/30">Tirages définitifs. Stock réservé côté serveur au tirage.</p>
+            <p className="mt-2 text-center text-[10px] text-white/30">Prix recalculé sur le stock en direct au moment du débit.</p>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 pb-12">
+      <section className="mx-auto max-w-6xl px-5">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {byRarity.map((r) => (
+            <div key={r.rarity} className={`rounded-xl border bg-white/[.03] p-3 text-center ${RARITY_CLASS[r.rarity]}`}>
+              <p className="text-[7.5px] font-bold uppercase tracking-[.14em]">{RARITY_LABEL[r.rarity]}</p>
+              <p className="mt-1 text-base font-extrabold tabular-nums">{r.share.toFixed(2)} %</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-8">
         <div className="mb-3 flex items-end justify-between border-b border-white/10 pb-2">
           <h2 className="h-display text-xl">Table des <span className="h-serif">probabilités</span></h2>
           <span className="label">{odds.rows.length} lignes</span>
@@ -79,13 +100,14 @@ export default async function PackDetail({ params, searchParams }: {
         <table className="w-full border-collapse text-[11px]">
           <thead>
             <tr className="border-b border-white/20 text-left text-[7.5px] uppercase tracking-[.18em] text-white/30">
-              <th className="py-2">Pièce</th><th>Valeur</th><th>Probabilité</th><th>Stock</th>
+              <th className="py-2">Pièce</th><th>Rareté</th><th>Valeur</th><th>Probabilité</th><th>Stock</th>
             </tr>
           </thead>
           <tbody>
             {odds.rows.map((r) => (
-              <tr key={r.productId} className="border-b border-white/10">
+              <tr key={r.productId} className={`border-b border-white/10 ${r.priceCents > odds.priceCents ? "bg-gold/[.04]" : ""}`}>
                 <td className="py-2">{r.brand} — {r.name}<div className="label">{r.category} · {r.condition}</div></td>
+                <td className={`text-[8px] font-bold uppercase tracking-[.12em] ${RARITY_CLASS[r.rarity]}`}>{RARITY_LABEL[r.rarity]}</td>
                 <td className="font-semibold">{formatPrice(r.priceCents, currency)}</td>
                 <td className="tabular-nums">{r.probability.toFixed(2)} %</td>
                 <td className={`tabular-nums ${r.stock ? "" : "text-white/30"}`}>{r.stock}</td>
@@ -94,8 +116,7 @@ export default async function PackDetail({ params, searchParams }: {
           </tbody>
         </table>
         <p className="mt-3 text-[10.5px] leading-relaxed text-white/30">
-          Les probabilités sont des poids proportionnels sur les lignes en stock. Elles évoluent avec l'inventaire.
-          Une ligne à zéro est ignorée, jamais retirée.
+          Lignes surlignées : valeur supérieure au prix. Les probabilités sont des poids proportionnels sur les lignes en stock.
         </p>
       </section>
     </>

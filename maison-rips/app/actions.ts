@@ -79,7 +79,10 @@ export async function buyPackAction(formData: FormData) {
   const pack = await prisma.pack.findUnique({ where: { slug } });
   if (!pack) redirect("/paquets");
 
-  if (user.balanceCents < pack.priceCents) redirect(`/paquets/${slug}?erreur=solde`);
+  const odds = await packOdds(pack.id);
+  const priceCents = odds.priceCents;
+
+  if (user.balanceCents < priceCents) redirect(`/paquets/${slug}?erreur=solde`);
 
   let product;
   try {
@@ -89,10 +92,10 @@ export async function buyPackAction(formData: FormData) {
   }
 
   const order = await prisma.$transaction(async (tx) => {
-    await tx.user.update({ where: { id: user.id }, data: { balanceCents: { decrement: pack.priceCents } } });
-    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: pack.priceCents, note: `Paquet — ${pack.name}` } });
+    await tx.user.update({ where: { id: user.id }, data: { balanceCents: { decrement: priceCents } } });
+    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: priceCents, note: `Paquet — ${pack.name}` } });
     const o = await tx.order.create({
-      data: { userId: user.id, packId: pack.id, productId: product.id, priceCents: pack.priceCents },
+      data: { userId: user.id, packId: pack.id, productId: product.id, priceCents: priceCents },
     });
     await tx.item.create({ data: { userId: user.id, productId: product.id, status: "PENDING", acquiredVia: "PACK" } });
     return o;
