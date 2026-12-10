@@ -23,7 +23,7 @@ export const BOXES = [
 ];
 
 /** Produits relevés sur HypeDrop, avec leur visuel d'origine. */
-export const ITEMS: [string, string, string, string, number, number, string][] = [
+export const ITEMS: [string, string, string, string, number, number, string | null][] = [
   ["voucher-003", "Voucher 0,03 €", "HypeDrop", "Voucher", 0.03, 240, `${V}HypeDrop_Voucher_Cents.png`],
   ["voucher-005", "Voucher 0,05 €", "HypeDrop", "Voucher", 0.05, 220, `${V}HypeDrop_Voucher_Cents.png`],
   ["voucher-025", "Voucher 0,25 €", "HypeDrop", "Voucher", 0.25, 200, `${V}HypeDrop_Voucher_Cents.png`],
