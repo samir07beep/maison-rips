@@ -1,39 +1,40 @@
-# Stripe Checkout setup
+# NOWPayments crypto checkout setup
 
-Maison Rips uses Stripe-hosted Checkout for wallet top-ups. The browser never credits a wallet directly: the wallet is credited only by the signed webhook after Stripe confirms a paid Checkout Session.
+Maison Rips uses NOWPayments hosted crypto invoices for wallet top-ups. Customers are redirected to the provider invoice page and may select an available cryptocurrency. Wallet credit occurs only after a valid signed IPN callback with final `finished` status and matching invoice, order, amount, and EUR currency.
+
+## Merchant approval comes first
+
+Create a NOWPayments merchant account and disclose the actual Maison Rips business model, including mystery-box mechanics, prize odds, item values, and any resale/marketplace features. Obtain written confirmation that the provider will onboard and process this exact business model in the countries where you sell. Do not disguise the business category or attempt to bypass a provider risk review. Crypto processing does not avoid legal or compliance rules.
 
 ## Environment variables
 
-Set these in the production hosting dashboard (never commit real values):
+Set these in the production hosting dashboard. Never commit real values:
 
-- `STRIPE_SECRET_KEY`: Stripe secret API key. Start with an `sk_test_` key for testing; use `sk_live_` only after completing the launch checklist.
-- `STRIPE_WEBHOOK_SECRET`: signing secret for the webhook endpoint below.
-- `NEXT_PUBLIC_APP_URL`: canonical HTTPS origin of the deployed site, without a trailing slash.
+- `NOWPAYMENTS_API_KEY`: API key from your NOWPayments merchant account.
+- `NOWPAYMENTS_IPN_SECRET`: IPN secret generated in the NOWPayments dashboard.
+- `NEXT_PUBLIC_APP_URL`: canonical HTTPS site origin, without a trailing slash.
 - `AUTH_SECRET`: a cryptographically random secret used to sign login sessions.
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ADMIN_NAME`: credentials for the safe `npm run admin:create` bootstrap. Use a unique password of at least 12 characters. Never commit them.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ADMIN_NAME`: credentials for the safe `npm run admin:create` bootstrap. Use a unique password of at least 12 characters.
 
-## Stripe webhook
+## IPN webhook
 
-Create a webhook endpoint in Stripe pointing to:
+Configure the IPN callback URL in the NOWPayments dashboard as:
 
-`https://YOUR-DOMAIN/api/stripe/webhook`
+`https://YOUR-DOMAIN/api/nowpayments/webhook`
 
-Subscribe to:
+The endpoint verifies the `x-nowpayments-sig` header using HMAC-SHA512 over the recursively key-sorted JSON body. It checks invoice ID, internal order ID, EUR amount, and currency. Only final `finished` status credits the wallet. Duplicate notifications cannot credit the same payment twice.
 
-- `checkout.session.completed`
-- `checkout.session.async_payment_succeeded`
-
-Copy that endpoint's signing secret into `STRIPE_WEBHOOK_SECRET`. Test-mode and live-mode webhook secrets are different. Do not use the local Stripe CLI secret in production.
+Allow provider callbacks through your hosting firewall/WAF. Do not expose the API key or IPN secret in browser code.
 
 ## Launch sequence
 
-1. Configure the variables above in the hosting provider.
-2. Apply the Prisma schema with the project's normal migration/push process so the `Payment` table exists.
-3. Run `npm run admin:create` to create or rotate the administrator safely; this does not erase customer data.
-4. Run the incremental catalogue top-up if required; do not run the destructive full seed on an existing database.
-5. Deploy and configure the webhook endpoint in Stripe test mode.
-6. Test successful payment, cancellation, declined card, duplicate webhook delivery, and return-to-site before switching to live keys.
-7. Confirm the webhook delivery returns HTTP 200 and the wallet is credited once only.
-8. Complete applicable business, consumer-protection, tax, shipping, privacy, and mystery-box/gambling-law reviews before accepting live payments.
+1. Obtain written merchant approval for the actual mystery-box business model and intended sales territories.
+2. Configure the environment variables above.
+3. Apply the Prisma schema update so the NOWPayments invoice/payment ID fields exist: `npx prisma db push`.
+4. Run `npm run admin:create` if an administrator account still needs to be created or rotated.
+5. Configure the IPN callback URL and secret in NOWPayments.
+6. Use the provider's test/sandbox process if enabled for your account, then test paid, underpaid, expired, failed, duplicate callback, and return-to-site scenarios.
+7. Verify a completed on-chain payment is credited exactly once and no browser return alone credits the wallet.
+8. Complete applicable business, consumer-protection, tax, shipping, privacy, age, and mystery-box/gambling-law reviews before accepting live payments.
 
-All wallet top-ups are charged in EUR. The currency switch changes storefront display only; it does not change the checkout charge currency.
+All wallet top-ups are priced in EUR. The customer pays in a supported cryptocurrency at the rate shown on the NOWPayments invoice. The storefront currency selector does not change the EUR base amount.
