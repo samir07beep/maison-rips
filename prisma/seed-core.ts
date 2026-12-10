@@ -65,7 +65,7 @@ async function ensureBrands(prisma: PrismaClient, rows: Row[]) {
 }
 
 const PRICE_BY_TIER: Record<string, number> = {
-  "entrée": 200, "signature": 900, "icône": 2500, "élite": 6000, "royale": 15000,
+  "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999,
 };
 
 async function ensurePacks(prisma: PrismaClient) {
