@@ -1,4 +1,4 @@
-export const MIN_PRICE_CENTS = 500;
+export const MIN_PRICE_CENTS = 100;
 export const DEFAULT_RTP = 0.4;
 
 export const DEFAULT_WEIGHTS: Record<string, Record<string, number>> = {
@@ -35,7 +35,7 @@ export function rarityFor(eur: number) {
 }
 
 function roundPrice(cents: number) {
-  if (cents < 10000) return Math.round(cents / 500) * 500;
+  if (cents < 10000) return Math.round(cents / 100) * 100;
   return Math.round(cents / 1000) * 1000;
 }
 
