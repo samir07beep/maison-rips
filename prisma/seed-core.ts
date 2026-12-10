@@ -67,14 +67,20 @@ async function ensureBrands(prisma: PrismaClient, rows: Row[]) {
   return map;
 }
 
+const PRICE_BY_TIER: Record<string, number> = {
+  "entrée": 200, "signature": 900, "icône": 2500, "élite": 6000, "royale": 15000,
+};
+
 async function ensurePacks(prisma: PrismaClient) {
   const ids = new Map<string, string>();
   for (const b of BOXES) {
-    const w = DEFAULT_WEIGHTS[b.tier.trim().toLowerCase()] ?? DEFAULT_WEIGHTS["entrée"];
+    const tierKey = b.tier.trim().toLowerCase();
+    const w = DEFAULT_WEIGHTS[tierKey] ?? DEFAULT_WEIGHTS["entrée"];
+    const seedPrice = PRICE_BY_TIER[tierKey] ?? 900;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
-      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true },
-      create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w) },
+      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true, priceCents: seedPrice },
+      create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
     });
     ids.set(b.slug, p.id);
   }

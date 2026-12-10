@@ -6,15 +6,13 @@ import { packOdds } from "@/lib/allocation";
 import PackCard from "@/components/PackCard";
 import ProductImage from "@/components/ProductImage";
 import Hero from "@/components/Hero";
-import { candidates, unsplash } from "@/lib/images";
-
-const HERO = ["1490481651871-ab68de25d43d", "1441986300917-64674bd600d8", "1483985988355-763728e1935b"];
+import { candidates } from "@/lib/images";
 
 export default async function Home() {
   const currency = await getCurrency();
   const [packs, featured, recent, openedCount, topWin, winFeed] = await Promise.all([
     prisma.pack.findMany({ where: { active: true }, take: 3 }),
-    prisma.product.findMany({ where: { priceCents: { gt: 500000 } }, orderBy: { priceCents: "desc" }, take: 3, include: { brand: true } }),
+    prisma.product.findMany({ orderBy: { priceCents: "desc" }, take: 3, include: { brand: true } }),
     prisma.item.findMany({ orderBy: { createdAt: "desc" }, take: 4, include: { product: { include: { brand: true } }, user: true } }),
     prisma.item.count(),
     prisma.product.findFirst({ orderBy: { priceCents: "desc" } }),
