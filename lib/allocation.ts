@@ -13,7 +13,8 @@ export async function allocate(packId: string) {
     });
     if (!lines.length) throw new Error("PACK_EMPTY");
 
-    const packPrice = pack?.priceOverrideCents ?? pack?.priceCents ?? 599;
+    const cataloguePrice = pack ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? pack.priceCents) : 599;
+    const packPrice = pack?.priceOverrideCents ?? cataloguePrice;
     const weights = calibratedWeights(lines, pack?.rarityWeights ?? "{}", pack?.tier ?? "", packPrice * DEFAULT_RTP);
     const total = weights.reduce((a, w) => a + w, 0);
     if (total <= 0) throw new Error("PACK_EMPTY");
