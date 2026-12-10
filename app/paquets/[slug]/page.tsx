@@ -37,7 +37,7 @@ export default async function PackDetail({ params, searchParams }: {
         <Link href="/paquets" className="label hover:text-gold">← Toutes les mystery box</Link>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] border border-line10">
-            <img src={boxArt(pack.artKey, 900)} alt="" className="absolute inset-0 h-full w-full object-contain p-10 opacity-95" />
+            <img src={boxArt(pack.artKey, 900, pack.slug)} alt="" className="absolute inset-0 h-full w-full object-contain p-10 opacity-95" />
             <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/30 to-ink/70" />
             <span className="relative z-10 text-center">
               <span className="block text-[22px] font-extrabold uppercase tracking-[.06em]">{pack.name}</span>
