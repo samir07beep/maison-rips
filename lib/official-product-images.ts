@@ -45,6 +45,11 @@ function decodeTarget(raw: string) {
       || parsed.searchParams.get("url")
       || parsed.searchParams.get("q");
     if (target && /^https?:\/\//i.test(target)) return target;
+    const bingTarget = parsed.searchParams.get("u") || "";
+    if (bingTarget.startsWith("a1")) {
+      const decodedBing = Buffer.from(bingTarget.slice(2), "base64url").toString("utf8");
+      if (/^https?:\/\//i.test(decodedBing)) return decodedBing;
+    }
     return parsed.toString();
   } catch { return ""; }
 }
