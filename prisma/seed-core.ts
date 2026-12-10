@@ -79,7 +79,7 @@ async function ensurePacks(prisma: PrismaClient) {
     const seedPrice = PRICE_BY_TIER[tierKey] ?? 900;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
-      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true, priceCents: seedPrice },
+      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w) },
       create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
     });
     ids.set(b.slug, p.id);
@@ -92,8 +92,12 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
     const pid = packIds.get(box.slug);
     if (!pid) continue;
     const floor = MIN_BY_BOX[box.slug] ?? 0;
+    const allowed = (box as typeof box & { categories?: string[] }).categories;
+    const productRows = allowed ? await prisma.product.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { id: true, category: true } }) : [];
+    const categoryById = new Map(productRows.map((p) => [p.id, p.category]));
     for (const r of rows) {
       if (r.eur < floor) continue;
+      if (allowed && !allowed.includes(categoryById.get(r.id) ?? "")) continue;
       await prisma.packItem.upsert({
         where: { packId_productId: { packId: pid, productId: r.id } },
         update: {},
