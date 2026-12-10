@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <button className="btn w-full">Acheter à {formatPrice(listing.priceCents, currency)}</button>
               </form>
             ) : (
-              <p className="text-[11px] text-white/35">Aucune annonce active.</p>
+              <p className="text-[11px] text-ink/35">Aucune annonce active.</p>
             )}
           </div>
 
@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <div className="mt-8 border-t border-white/10 pt-6">
+      <div className="mt-8 border-t border-line10 pt-6">
         <h2 className="h-display text-lg">Documentation</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {[
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           ].map(([t, d]) => (
             <div key={t} className="card p-4">
               <p className="text-[12px] font-medium">{t}</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-white/35">{d}</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-ink/35">{d}</p>
             </div>
           ))}
         </div>

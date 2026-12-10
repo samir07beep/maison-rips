@@ -36,9 +36,9 @@ export default async function PackDetail({ params, searchParams }: {
       <section className="mx-auto max-w-6xl px-5 py-9">
         <Link href="/paquets" className="label hover:text-gold">← Toutes les mystery box</Link>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] border border-white/10">
+          <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] border border-line10">
             <img src={boxArt(pack.artKey, 900)} alt="" className="absolute inset-0 h-full w-full object-contain p-10 opacity-95" />
-            <span className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/95" />
+            <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/30 to-ink/70" />
             <span className="relative z-10 text-center">
               <span className="block text-[22px] font-extrabold uppercase tracking-[.06em]">{pack.name}</span>
               <span className="mt-1 block font-serif text-xs italic text-gold2">{pack.tier}</span>
@@ -48,7 +48,7 @@ export default async function PackDetail({ params, searchParams }: {
           <div>
             <span className="pill pill-gold">Collection {pack.tier}</span>
             <h1 className="h-display mt-3 text-3xl">{pack.name}</h1>
-            <p className="mt-2 text-[13px] text-white/50">{pack.tagline}</p>
+            <p className="mt-2 text-[13px] text-ink/50">{pack.tagline}</p>
 
             <div className="mt-4">
               <div className="kv">
@@ -72,7 +72,7 @@ export default async function PackDetail({ params, searchParams }: {
                 ? <button className="btn w-full">Ouvrir pour {formatPrice(odds.priceCents, currency)}</button>
                 : <Link href="/connexion" className="btn w-full">Se connecter pour ouvrir</Link>}
             </form>
-            <p className="mt-2 text-center text-[10px] text-white/30">Prix recalculé sur le stock en direct au moment du débit.</p>
+            <p className="mt-2 text-center text-[10px] text-ink/30">Prix recalculé sur le stock en direct au moment du débit.</p>
           </div>
         </div>
       </section>
@@ -80,7 +80,7 @@ export default async function PackDetail({ params, searchParams }: {
       <section className="mx-auto max-w-6xl px-5">
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {byRarity.map((r) => (
-            <div key={r.rarity} className={`rounded-xl border bg-white/[.03] p-3 text-center ${RARITY_CLASS[r.rarity]}`}>
+            <div key={r.rarity} className={`rounded-xl border bg-ink/[.03] p-3 text-center ${RARITY_CLASS[r.rarity]}`}>
               <p className="text-[7.5px] font-bold uppercase tracking-[.14em]">{RARITY_LABEL[r.rarity]}</p>
               <p className="mt-1 text-base font-extrabold tabular-nums">{r.share.toFixed(2)} %</p>
             </div>
@@ -89,29 +89,29 @@ export default async function PackDetail({ params, searchParams }: {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-8">
-        <div className="mb-3 flex items-end justify-between border-b border-white/10 pb-2">
+        <div className="mb-3 flex items-end justify-between border-b border-line10 pb-2">
           <h2 className="h-display text-xl">Table des <span className="h-serif">probabilités</span></h2>
           <span className="label">{odds.rows.length} lignes</span>
         </div>
         <table className="w-full border-collapse text-[11px]">
           <thead>
-            <tr className="border-b border-white/20 text-left text-[7.5px] uppercase tracking-[.18em] text-white/30">
+            <tr className="border-b border-line20 text-left text-[7.5px] uppercase tracking-[.18em] text-ink/30">
               <th className="py-2">Pièce</th><th>Rareté</th><th>Valeur</th><th>Probabilité</th><th>Stock</th>
             </tr>
           </thead>
           <tbody>
             {odds.rows.map((r) => (
-              <tr key={r.productId} className={`border-b border-white/10 ${r.priceCents > odds.priceCents ? "bg-gold/[.04]" : ""}`}>
+              <tr key={r.productId} className={`border-b border-line10 ${r.priceCents > odds.priceCents ? "bg-gold/[.04]" : ""}`}>
                 <td className="py-2">{r.brand} — {r.name}<div className="label">{r.category} · {r.condition}</div></td>
                 <td className={`text-[8px] font-bold uppercase tracking-[.12em] ${RARITY_CLASS[r.rarity]}`}>{RARITY_LABEL[r.rarity]}</td>
                 <td className="font-semibold">{formatPrice(r.priceCents, currency)}</td>
                 <td className="tabular-nums">{r.probability.toFixed(2)} %</td>
-                <td className={`tabular-nums ${r.stock ? "" : "text-white/30"}`}>{r.stock}</td>
+                <td className={`tabular-nums ${r.stock ? "" : "text-ink/30"}`}>{r.stock}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-[10.5px] leading-relaxed text-white/30">
+        <p className="mt-3 text-[10.5px] leading-relaxed text-ink/30">
           Lignes surlignées : valeur supérieure au prix. Les probabilités sont des poids proportionnels sur les lignes en stock.
         </p>
       </section>

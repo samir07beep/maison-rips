@@ -81,7 +81,7 @@ export default function RevealStage(p: Props) {
         className="pointer-events-none absolute left-1/2 top-[14%] h-80 w-80 -translate-x-1/2 rounded-full bg-gold/20 blur-[80px]"
         animate={{ opacity: [0.4, 0.85, 0.4] }} transition={{ duration: 1.6, repeat: Infinity }}
       />
-      <button onClick={() => setMuted((m) => !m)} className="absolute right-4 top-4 z-30 rounded-full border border-white/15 px-3 py-1.5 text-[8px] uppercase tracking-[.18em] text-white/40 hover:text-ink">
+      <button onClick={() => setMuted((m) => !m)} className="absolute right-4 top-4 z-30 rounded-full border border-line15 px-3 py-1.5 text-[8px] uppercase tracking-[.18em] text-ink/40 hover:text-gold">
         {muted ? "Son off" : "Son on"}
       </button>
 
@@ -92,13 +92,13 @@ export default function RevealStage(p: Props) {
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-bg to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-bg to-transparent" />
 
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
+        <div className="overflow-hidden rounded-xl border border-line10 bg-ink/8540">
           <motion.div className="flex gap-2 py-3" style={{ x }}>
             {p.reel.map((it, i) => (
               <div key={i} className={`w-[96px] shrink-0 overflow-hidden rounded-lg border bg-[#141210] ${RARITY_CLASS[it.rarity].split(" ")[0]}`}>
                 <ProductImage srcs={it.srcs} alt={it.name} brand={it.brand} className="h-[74px]" />
                 <div className="px-1.5 py-1">
-                  <p className="truncate text-[6.5px] uppercase tracking-[.12em] text-white/40">{it.brand}</p>
+                  <p className="truncate text-[6.5px] uppercase tracking-[.12em] text-ink/40">{it.brand}</p>
                   <p className={`text-[7px] font-bold uppercase tracking-[.1em] ${RARITY_CLASS[it.rarity]}`}>{RARITY_LABEL[it.rarity]}</p>
                 </div>
               </div>
@@ -125,18 +125,18 @@ export default function RevealStage(p: Props) {
               initial={{ scale: 0.88, y: 14 }} animate={{ scale: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 140, damping: 15 }}>
               <ProductImage srcs={p.srcs} alt={p.product.name} brand={p.product.brand} className="aspect-square" />
-              <div className="border-t border-white/10 bg-gradient-to-b from-gold/[.09] to-transparent p-4 text-center">
+              <div className="border-t border-line10 bg-gradient-to-b from-gold/[.09] to-transparent p-4 text-center">
                 <p className="text-[8px] font-bold uppercase tracking-[.32em] text-gold">{p.product.brand}</p>
                 <p className={`mt-1 text-[7.5px] font-bold uppercase tracking-[.24em] ${RARITY_CLASS[p.product.rarity]}`}>{RARITY_LABEL[p.product.rarity]}</p>
                 <p className="mt-1.5 font-serif text-lg">{p.product.name}</p>
-                <p className="mt-1 text-[10.5px] text-white/30">{p.product.category} · {p.product.condition} · estimé {formatPrice(p.product.priceCents, p.currency as never)}</p>
+                <p className="mt-1 text-[10.5px] text-ink/30">{p.product.category} · {p.product.condition} · estimé {formatPrice(p.product.priceCents, p.currency as never)}</p>
               </div>
             </motion.div>
 
             <motion.div className="mt-5 text-center" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
               <p className="label-gold">{gain ? "Au-dessus du prix" : "En dessous du prix"}</p>
               <p className="mt-1 text-[27px] font-extrabold tracking-[-.04em]">{formatPrice(p.product.priceCents, p.currency as never)}</p>
-              <p className="mt-1 text-[10.5px] text-white/30">Box payée {formatPrice(p.packPriceCents, p.currency as never)}</p>
+              <p className="mt-1 text-[10.5px] text-ink/30">Box payée {formatPrice(p.packPriceCents, p.currency as never)}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {[["KEEP", "Conserver", ""], ["SELL", `Revendre ${formatPrice(p.buybackCents, p.currency as never)}`, "btn-ghost"], ["LIST", "Mettre en vente", "btn-ghost"], ["SHIP", "Expédier", "btn-ghost"]].map(([mode, label, cls]) => (

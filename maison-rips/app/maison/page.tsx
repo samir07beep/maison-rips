@@ -5,7 +5,7 @@ export default function AboutPage() {
     <section className="mx-auto max-w-3xl px-5 py-11">
       <span className="pill pill-gold">La maison</span>
       <h1 className="h-display mt-3 text-3xl">Une boutique avec une enveloppe <span className="h-serif">scellée</span></h1>
-      <p className="mt-3 text-[13px] leading-relaxed text-white/50">
+      <p className="mt-3 text-[13px] leading-relaxed text-ink/50">
         Maison Rips est née d'une irritation : le commerce de l'inconnu cache généralement ses propres calculs.
         Nous avons gardé le frisson et publié l'arithmétique.
       </p>
@@ -19,12 +19,12 @@ export default function AboutPage() {
         ))}
       </div>
 
-      <p className="mt-6 text-[13px] leading-relaxed text-white/50">
+      <p className="mt-6 text-[13px] leading-relaxed text-ink/50">
         L'équipe de réception photographie et note chaque pièce avant son scellage dans un palier. Rien n'entre
         dans une allocation sans rapport d'état ni ligne de provenance. Quand le stock s'épuise, la ligne quitte
         l'ensemble et les probabilités se recalculent publiquement.
       </p>
-      <p className="mt-3 text-[13px] leading-relaxed text-white/50">
+      <p className="mt-3 text-[13px] leading-relaxed text-ink/50">
         Nous ne sommes pas un marché d'inconnus et pas une loterie. Nous sommes une boutique qui vend dans le noir,
         et qui vous dit exactement ce qu'il y a dans le noir.
       </p>

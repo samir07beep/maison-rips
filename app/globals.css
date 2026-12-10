@@ -2,47 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 
 html { scroll-behavior: smooth; }
 
 body {
   background:
-    radial-gradient(900px 460px at 12% -6%, rgba(201,169,97,.13), transparent 62%),
-    radial-gradient(700px 500px at 92% 4%, rgba(120,96,200,.10), transparent 60%),
-    #0A0908;
-  color: #F5F0E8;
+    radial-gradient(900px 460px at 12% -6%, rgba(124,58,237,.10), transparent 62%),
+    radial-gradient(700px 500px at 92% 4%, rgba(167,139,250,.14), transparent 60%),
+    #FFFFFF;
+  color: #15121A;
   -webkit-font-smoothing: antialiased;
 }
 
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-::selection { background: #C9A961; color: #0A0908; }
+::selection { background: #7C3AED; color: #fff; }
 
 input, select, textarea {
-  @apply w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-[13.5px] text-ink outline-none;
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] text-ink outline-none;
 }
 input:focus, select:focus, textarea:focus {
-  @apply border-gold/55 ring-4 ring-gold/10;
+  @apply border-gold/60 ring-4 ring-gold/10;
 }
-input::placeholder, textarea::placeholder { @apply text-white/30; }
+input::placeholder, textarea::placeholder { @apply text-ink/35; }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold2 bg-gold2 px-6 py-3.5 text-[9.5px] font-bold uppercase tracking-[.19em] text-bg transition hover:bg-gold hover:shadow-[0_10px_34px_-12px_rgba(201,169,97,.75)] active:scale-[.99]; }
-  .btn-ghost { @apply border-white/20 bg-white/5 text-ink hover:bg-white/10; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 text-[9.5px] font-bold uppercase tracking-[.19em] text-white transition hover:bg-[#6D28D9] hover:shadow-[0_10px_30px_-12px_rgba(124,58,237,.7)] active:scale-[.99]; }
+  .btn-ghost { @apply border border-line bg-white text-ink hover:bg-ink/5; }
   .btn-sm { @apply px-4 py-2.5 text-[8.5px]; }
-  .btn:disabled { @apply cursor-not-allowed opacity-35; }
-  .label { @apply text-[9px] font-semibold uppercase tracking-[.26em] text-white/35; }
+  .btn:disabled { @apply cursor-not-allowed opacity-40; }
+  .label { @apply text-[9px] font-semibold uppercase tracking-[.26em] text-ink/40; }
   .label-gold { @apply text-[9px] font-semibold uppercase tracking-[.26em] text-gold; }
-  .card { @apply relative overflow-hidden rounded-2xl border border-white/10 bg-white/[.045]; }
-  .pill { @apply inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.16em] text-white/50; }
-  .pill-gold { @apply border-gold/40 bg-gold/10 text-gold2; }
-  .kv { @apply flex justify-between gap-4 border-b border-white/10 py-2.5 text-[12.5px] last:border-0; }
-  .kv-k { @apply pt-0.5 text-[8.5px] font-semibold uppercase tracking-[.18em] text-white/30; }
+  .card { @apply relative overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_10px_-4px_rgba(21,18,26,.10)]; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.16em] text-ink/55; }
+  .pill-gold { @apply border-gold/35 bg-gold/10 text-gold; }
+  .kv { @apply flex justify-between gap-4 border-b border-line py-2.5 text-[12.5px] last:border-0; }
+  .kv-k { @apply pt-0.5 text-[8.5px] font-semibold uppercase tracking-[.18em] text-ink/40; }
   .h-display { @apply font-sans font-extrabold uppercase leading-[.92] tracking-[-.045em]; }
   .h-serif { @apply font-serif italic normal-case tracking-[-.02em]; }
 }

@@ -19,22 +19,22 @@ export default function FaqPage() {
     <section className="mx-auto max-w-3xl px-5 py-11">
       <span className="pill pill-gold">Support</span>
       <h1 className="h-display mt-3 text-3xl">Questions</h1>
-      <p className="mt-2 text-[13px] text-white/45">Les réponses que nous voudrions lire si nous achetions.</p>
+      <p className="mt-2 text-[13px] text-ink/45">Les réponses que nous voudrions lire si nous achetions.</p>
 
       <div className="mt-5">
         {QS.map(([q, a]) => (
-          <details key={q} className="group border-b border-white/10">
+          <details key={q} className="group border-b border-line10">
             <summary className="flex cursor-pointer list-none justify-between gap-4 py-3.5 text-[13px] font-medium">
               {q}<span className="text-gold group-open:hidden">+</span><span className="hidden text-gold group-open:block">–</span>
             </summary>
-            <p className="pb-4 text-[12px] leading-relaxed text-white/45">{a}</p>
+            <p className="pb-4 text-[12px] leading-relaxed text-ink/45">{a}</p>
           </details>
         ))}
       </div>
 
       <div className="card mt-6 p-5">
         <p className="font-serif text-lg">Toujours sans réponse</p>
-        <p className="mt-1 text-[11px] text-white/35">Le bureau répond sous un jour ouvré.</p>
+        <p className="mt-1 text-[11px] text-ink/35">Le bureau répond sous un jour ouvré.</p>
         <Link href="/contact" className="btn btn-sm mt-3">Contacter le bureau</Link>
       </div>
     </section>

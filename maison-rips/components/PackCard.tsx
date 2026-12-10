@@ -19,15 +19,15 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
   const multiple = priceCents > 0 ? jackpotCents / priceCents : 0;
 
   return (
-    <article className="group relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-b from-white/[.07] to-black/50 transition duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_40px_70px_-40px_#000]">
+    <article className="group relative overflow-hidden rounded-[20px] border border-line10 bg-gradient-to-b from-white/[.07] to-black/50 transition duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_40px_70px_-40px_#000]">
       <Link href={`/paquets/${pack.slug}`} className="relative block overflow-hidden">
         <div className="relative grid aspect-[1/.9] place-items-center">
           <img src={boxArt(pack.artKey)} alt="" className="absolute inset-0 h-full w-full object-contain p-6 opacity-90 transition duration-1000 group-hover:scale-105" />
-          <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/60 to-black/95" />
+          <span className="absolute inset-0 bg-gradient-to-b from-ink/20 via-ink/55 to-ink/85" />
 
           <span className="absolute left-3 top-3 pill pill-gold">{pack.tier}</span>
           {jackpotRarity && (
-            <span className={`absolute right-3 top-3 rounded-full border bg-black/65 px-2.5 py-1 text-[7px] font-bold uppercase tracking-[.16em] backdrop-blur ${RARITY_CLASS[jackpotRarity]}`}>
+            <span className={`absolute right-3 top-3 rounded-full border bg-ink/8565 px-2.5 py-1 text-[7px] font-bold uppercase tracking-[.16em] backdrop-blur ${RARITY_CLASS[jackpotRarity]}`}>
               {RARITY_LABEL[jackpotRarity]}
             </span>
           )}
@@ -37,10 +37,10 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
             <p className="mt-1 text-[26px] font-extrabold leading-none tracking-[-.04em]">
               ×{multiple.toFixed(0)}
             </p>
-            <p className="mt-1 text-[9px] uppercase tracking-[.16em] text-white/40">{formatPrice(jackpotCents, currency)}</p>
+            <p className="mt-1 text-[9px] uppercase tracking-[.16em] text-ink/40">{formatPrice(jackpotCents, currency)}</p>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/70 px-3 py-2 backdrop-blur">
+          <div className="absolute inset-x-0 bottom-0 border-t border-line10 bg-ink/8570 px-3 py-2 backdrop-blur">
             <p className="text-[10px] font-bold uppercase tracking-[.2em]">{pack.name}</p>
           </div>
         </div>
@@ -54,11 +54,11 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
           </div>
           <div className="text-right">
             <p className="label">Retour moyen</p>
-            <p className="text-[11px] text-white/55">{formatPrice(evCents, currency)}</p>
+            <p className="text-[11px] text-ink/55">{formatPrice(evCents, currency)}</p>
           </div>
         </div>
 
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
+        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full bg-gradient-to-r from-gold/40 to-gold2" style={{ width: `${Math.min(100, payoutChancePct * 2)}%` }} />
         </div>
         <p className="mt-1.5 text-[8.5px] uppercase tracking-[.12em] text-gold">
@@ -69,7 +69,7 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
           <Link href={`/paquets/${pack.slug}`} className="btn btn-sm btn-ghost flex-1">Table</Link>
           <Link href={`/paquets/${pack.slug}`} className="btn btn-sm flex-[1.4]">Sceller</Link>
         </div>
-        <p className="mt-1.5 text-center text-[8px] uppercase tracking-[.14em] text-white/25">{live} issues ouvertes</p>
+        <p className="mt-1.5 text-center text-[8px] uppercase tracking-[.14em] text-ink/25">{live} issues ouvertes</p>
       </div>
     </article>
   );

@@ -13,11 +13,11 @@ export default function ProductCard({ product, currency }: Props) {
     <Link href={`/produit/${product.slug}`} className="card group transition hover:-translate-y-1 hover:border-gold/40">
       <div className="relative">
         <ProductImage srcs={candidates(product.imageKeys)} alt={product.name} brand={product.brand.name} className="aspect-[4/5]" />
-        <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/60 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
+        <span className="absolute left-2.5 top-2.5 rounded-full border border-line20 bg-ink/8560 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
           {product.brand.name}
         </span>
       </div>
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-line10 p-3">
         <p className="label">{product.category} · {product.condition}</p>
         <p className="mt-1 text-[12px] font-medium">{product.name}</p>
         <div className="mt-2 flex items-center justify-between">

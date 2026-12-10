@@ -9,18 +9,13 @@ export default function ProductImage({
   const dead = i >= srcs.length;
 
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br from-[#1C1917] to-[#0F0E0D] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#F5F3F7] ${className}`}>
       {!dead && (
-        <img
-          src={srcs[i]}
-          alt={alt}
-          loading="lazy"
-          onError={() => setI((v) => v + 1)}
-          className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
-        />
+        <img src={srcs[i]} alt={alt} loading="lazy" onError={() => setI((v) => v + 1)}
+          className="h-full w-full object-contain p-4 transition-transform duration-700 hover:scale-105" />
       )}
       {dead && (
-        <div className="absolute inset-0 grid place-items-center font-serif text-2xl italic text-gold/35">
+        <div className="absolute inset-0 grid place-items-center font-serif text-2xl italic text-gold/40">
           {brand.slice(0, 2).toUpperCase()}
         </div>
       )}

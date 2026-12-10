@@ -19,7 +19,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
     <section className="mx-auto max-w-3xl px-5 py-11">
       <span className="pill pill-gold">Solde de la maison</span>
       <h1 className="mt-3 text-3xl font-extrabold tracking-[-.04em]">{formatPrice(user.balanceCents, currency)}</h1>
-      <p className="mt-1 text-[12px] text-white/40">Disponible. Crédits de rachat versés instantanément.</p>
+      <p className="mt-1 text-[12px] text-ink/40">Disponible. Crédits de rachat versés instantanément.</p>
 
       {erreur === "montant" && (
         <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">
@@ -45,12 +45,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <input name="amount" type="number" min={10} placeholder="Montant" />
           <button className="btn">Ajouter</button>
         </div>
-        <p className="mt-2 text-[10px] text-white/30">
+        <p className="mt-2 text-[10px] text-ink/30">
           Processeur simulé. En production : Stripe Payment Intents avec 3DS.
         </p>
       </form>
 
-      <div className="mt-8 border-t border-white/10 pt-5">
+      <div className="mt-8 border-t border-line10 pt-5">
         <div className="mb-2 flex justify-between">
           <h2 className="h-display text-lg">Transactions</h2>
           <span className="label">{tx.length} lignes</span>

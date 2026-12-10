@@ -5,7 +5,7 @@ export default function ContactPage() {
     <section className="mx-auto max-w-md px-5 py-11">
       <span className="pill pill-gold">Le bureau</span>
       <h1 className="h-display mt-3 text-2xl">Contact</h1>
-      <p className="mt-2 text-[12.5px] text-white/45">Allocations, expéditions et authentification. Réponse sous un jour ouvré.</p>
+      <p className="mt-2 text-[12.5px] text-ink/45">Allocations, expéditions et authentification. Réponse sous un jour ouvré.</p>
 
       <form className="card mt-5 space-y-2.5 p-5">
         <div><p className="label mb-1.5">Nom</p><input name="name" placeholder="Nom" /></div>

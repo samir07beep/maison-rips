@@ -19,7 +19,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
     <section className="mx-auto max-w-6xl px-5 py-11">
       <span className="pill pill-gold">Entre clients</span>
       <h1 className="h-display mt-3 text-3xl">Le <span className="h-serif">marché</span></h1>
-      <p className="mt-2 max-w-xl text-[13px] text-white/50">
+      <p className="mt-2 max-w-xl text-[13px] text-ink/50">
         Pièces libérées par d'autres clients. Chaque annonce porte son état et la valeur à laquelle elle a été tirée.
       </p>
 
@@ -30,7 +30,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       )}
 
       {listings.length === 0 ? (
-        <div className="mt-7 rounded-2xl border border-dashed border-white/20 p-10 text-center">
+        <div className="mt-7 rounded-2xl border border-dashed border-line20 p-10 text-center">
           <p className="font-serif text-xl">Aucune annonce en ligne</p>
         </div>
       ) : (
@@ -39,11 +39,11 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
             <div key={l.id} className="card">
               <div className="relative">
                 <ProductImage srcs={candidates(l.product.imageKeys)} alt={l.product.name} brand={l.product.brand.name} className="aspect-[4/5]" />
-                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/60 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
+                <span className="absolute left-2.5 top-2.5 rounded-full border border-line20 bg-ink/8560 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
                   {l.seller.name.split(" ")[0]}
                 </span>
               </div>
-              <div className="border-t border-white/10 p-3">
+              <div className="border-t border-line10 p-3">
                 <p className="label">{l.product.brand.name} · {l.product.condition}</p>
                 <p className="mt-1 text-[12px] font-medium">{l.product.name}</p>
                 <div className="mt-2 flex items-center justify-between">

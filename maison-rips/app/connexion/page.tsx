@@ -10,7 +10,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
       <div className="text-center">
         <span className="pill pill-gold">Adhésion</span>
         <h1 className="h-display mt-3 text-2xl">Entrer dans la <span className="h-serif">maison</span></h1>
-        <p className="mt-2 text-[12px] text-white/40">Un compte est requis pour sceller. 600 € de crédit de démonstration à l'inscription.</p>
+        <p className="mt-2 text-[12px] text-ink/40">Un compte est requis pour sceller. 600 € de crédit de démonstration à l'inscription.</p>
       </div>
 
       {erreur && (
@@ -34,7 +34,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
         <button className="btn btn-ghost w-full">Se connecter</button>
       </form>
 
-      <p className="mt-4 text-center text-[10px] leading-relaxed text-white/30">
+      <p className="mt-4 text-center text-[10px] leading-relaxed text-ink/30">
         Compte de démonstration : client@maison-rips.fr / demonstration
       </p>
     </section>

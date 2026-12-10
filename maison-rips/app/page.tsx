@@ -48,7 +48,7 @@ export default async function Home() {
       />
 
       <section className="mx-auto max-w-6xl px-5 py-11">
-        <div className="mb-5 flex items-end justify-between border-b border-white/10 pb-3">
+        <div className="mb-5 flex items-end justify-between border-b border-line10 pb-3">
           <div>
             <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">01 — Enveloppes closes</p>
             <h2 className="h-display mt-1.5 text-2xl">Mystery box <span className="h-serif">en vedette</span></h2>
@@ -73,7 +73,7 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-11">
-        <div className="mb-5 border-b border-white/10 pb-3">
+        <div className="mb-5 border-b border-line10 pb-3">
           <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">02 — Dernières révélations</p>
           <h2 className="h-display mt-1.5 text-2xl">Sorties du <span className="h-serif">coffre</span></h2>
         </div>
@@ -92,12 +92,12 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-11">
-        <div className="mb-5 border-b border-white/10 pb-3">
+        <div className="mb-5 border-b border-line10 pb-3">
           <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">03 — Plus hautes valeurs</p>
           <h2 className="h-display mt-1.5 text-2xl">Pièces <span className="h-serif">d'exception</span></h2>
         </div>
         {featured.map((p, i) => (
-          <div key={p.id} className="flex items-center justify-between border-b border-white/10 py-3">
+          <div key={p.id} className="flex items-center justify-between border-b border-line10 py-3">
             <div className="flex items-center gap-3">
               <span className="w-5 text-[9px] font-bold text-gold">0{i + 1}</span>
               <div>
@@ -123,7 +123,7 @@ export default async function Home() {
             <div key={n} className="card p-5">
               <p className="label-gold">{n}</p>
               <p className="mt-2 text-sm font-semibold">{t}</p>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-white/35">{d}</p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-ink/35">{d}</p>
             </div>
           ))}
         </div>

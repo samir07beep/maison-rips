@@ -7,7 +7,7 @@ export default function HowPage() {
     <section className="mx-auto max-w-3xl px-5 py-11">
       <span className="pill pill-gold">Mécanique</span>
       <h1 className="h-display mt-3 text-3xl">Rien de caché, rien de <span className="h-serif">retiré</span></h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-white/50">
+      <p className="mt-2 text-[13px] leading-relaxed text-ink/50">
         Une allocation scellée est un jeu de probabilités publié, attaché à un prix fixe. Le tirage s'exécute côté serveur
         contre le stock réel, et l'enregistrement est écrit avant que vous ne voyiez le résultat.
       </p>
@@ -21,13 +21,13 @@ export default function HowPage() {
         ].map(([t, d]) => (
           <div key={t} className="card p-5">
             <p className="text-sm font-semibold">{t}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-white/35">{d}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-ink/35">{d}</p>
           </div>
         ))}
       </div>
 
       <h2 className="h-display mt-8 text-lg">Ce que nous ne promettons pas</h2>
-      <p className="mt-2 text-[12px] leading-relaxed text-white/45">
+      <p className="mt-2 text-[12px] leading-relaxed text-ink/45">
         Un paquet n'est pas un produit d'investissement et aucun rendement n'est garanti. Les valeurs sont des prix
         de détail indicatifs ou des comparables vérifiés à la date affichée, pas des expertises. Les probabilités
         décrivent une probabilité, pas l'issue d'un sceau particulier.

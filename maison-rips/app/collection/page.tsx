@@ -29,7 +29,7 @@ export default async function CollectionPage() {
         <div>
           <span className="pill pill-gold">Collection privée</span>
           <h1 className="h-display mt-3 text-3xl">Ma <span className="h-serif">collection</span></h1>
-          <p className="mt-1 text-[12px] text-white/40">{items.length} pièce(s) détenue(s)</p>
+          <p className="mt-1 text-[12px] text-ink/40">{items.length} pièce(s) détenue(s)</p>
         </div>
         <div className="text-right">
           <p className="label">Valorisation</p>
@@ -38,7 +38,7 @@ export default async function CollectionPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-7 rounded-2xl border border-dashed border-white/20 p-10 text-center">
+        <div className="mt-7 rounded-2xl border border-dashed border-line20 p-10 text-center">
           <p className="font-serif text-xl">Votre collection est vide</p>
           <Link href="/paquets" className="btn mt-4">Explorer les paquets</Link>
         </div>
@@ -48,11 +48,11 @@ export default async function CollectionPage() {
             <div key={it.id} className="card">
               <div className="relative">
                 <ProductImage srcs={candidates(it.product.imageKeys)} alt={it.product.name} brand={it.product.brand.name} className="aspect-[4/5]" />
-                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/60 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
+                <span className="absolute left-2.5 top-2.5 rounded-full border border-line20 bg-ink/8560 px-2 py-1 text-[7.5px] font-bold uppercase tracking-[.16em] backdrop-blur">
                   {STATUS_LABEL[it.status]}
                 </span>
               </div>
-              <div className="border-t border-white/10 p-3">
+              <div className="border-t border-line10 p-3">
                 <p className="label">{it.product.brand.name} · {it.product.condition}</p>
                 <p className="mt-1 text-[12px] font-medium">{it.product.name}</p>
                 <p className="mt-1 font-semibold">{formatPrice(it.product.priceCents, currency)}</p>
