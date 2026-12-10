@@ -8,6 +8,7 @@ import { allocate, packOdds } from "@/lib/allocation";
 import { createSession, currentUser, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
 import { runSeed, runTopUp, syncBoxMemberships } from "@/prisma/seed-core";
 import { BOXES, ITEMS, MIN_BY_BOX } from "@/lib/hypedrop-clone";
+import { DEFAULT_RTP } from "@/lib/pricing";
 import { buybackRate, setSetting } from "@/lib/settings";
 import { log as audit } from "@/lib/audit";
 import { repairOfficialProductImages } from "@/lib/official-product-images";
@@ -277,7 +278,7 @@ export async function seedAction(formData: FormData) {
 export async function setPackEconomyAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("packId"));
-  const rtp = Number(formData.get("rtp")) / 100;
+  const rtp = DEFAULT_RTP;
   const active = formData.get("active") === "1";
 
   const weights: Record<string, number> = {};
@@ -288,7 +289,7 @@ export async function setPackEconomyAction(formData: FormData) {
 
   await prisma.pack.update({
     where: { id },
-    data: { rtp: rtp > 0 && rtp < 1 ? rtp : 0.6, active, rarityWeights: JSON.stringify(weights), priceOverrideCents: null },
+    data: { rtp, active, rarityWeights: JSON.stringify(weights), priceOverrideCents: null },
   });
   revalidatePath("/admin");
   revalidatePath("/paquets");
