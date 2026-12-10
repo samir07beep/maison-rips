@@ -87,12 +87,12 @@ export const ITEMS: [string, string, string, string, number, number, string | nu
   ["nike-dunk-low-retro", "Nike Dunk Low Retro White/University Red", "Nike", "Baskets", 120, 24, "https://adn-static1.nykaa.com/nykdesignstudio-images/pub/media/catalog/product/a/d/ad22b92Nike-HF5441-104_1.jpg?rnd=20200526195200&tr=w-1536"],
   ["jordan-4-retro", "Air Jordan 4 Retro Industrial Blue", "Jordan", "Baskets", 220, 12, "https://www.nike.ae/dw/image/v2/BDVB_PRD/on/demandware.static/-/Sites-akeneo-master-catalog/default/dw41ba189d/nk/b2f/2/9/6/2/4/b2f29624_a44f_4749_99ff_0ab71915ef5d.png?sh=2000&sm=fit&sw=2000"],
   ["adidas-campus-00s", "Adidas Campus 00s Black", "Adidas", "Baskets", 120, 20, "https://assets.adidas.com/images/w_600%2Cf_auto%2Cq_auto/620654fee520484aadb33e4c2b3cd6a1_faec/Campus_00s_Shoes_Black_JP9997_db01_00_standard.jpg"],
-  ["carhartt-detroit", "Detroit Jacket", "Carhartt", "Prêt-à-porter", 199, 10, null],
-  ["supreme-box-logo", "Box Logo Hoodie", "Supreme", "Prêt-à-porter", 398, 6, null],
-  ["pokemon-etb", "Pokémon Elite Trainer Box", "Pokémon", "Cartes", 59, 24, null],
-  ["pokemon-booster-display", "Pokémon Booster Display", "Pokémon", "Cartes", 179, 8, null],
-  ["lego-star-wars", "LEGO Star Wars Collector Set", "LEGO", "Figurines", 229, 8, null],
-  ["lego-technic", "LEGO Technic Supercar Set", "LEGO", "Figurines", 449, 4, null],
+  ["carhartt-detroit", "Carhartt J01 Duck Detroit Jacket Black", "Carhartt", "Prêt-à-porter", 199, 10, "https://stoxxvintage.com/cdn/shop/files/IMG_9069.jpg?v=1772588854&width=3840"],
+  ["supreme-box-logo", "Supreme Box Logo Hoodie Black 23FW", "Supreme", "Prêt-à-porter", 398, 6, "https://kream-phinf.pstatic.net/MjAyNTA3MzBfNTkg/MDAxNzUzODc4NjAyMjQ5.oy-LxJQQ043L-sv8qLq9iruPOrq3ZdgQovbKHuGEWn8g.pwDK_qjpIAvMt26yPvcIUlsdJFivu0MEd1u8D9i04OMg.PNG/a_037e86d5cf294253a94624fcfd64a4ab.png"],
+  ["pokemon-etb", "Pokémon Scarlet & Violet 151 Elite Trainer Box", "Pokémon", "Cartes", 59, 24, "https://tcgtower.com/cdn/shop/files/151-etb.png?v=1687840396&width=1920"],
+  ["pokemon-booster-display", "Pokémon Scarlet & Violet Booster Display 36 Packs", "Pokémon", "Cartes", 179, 8, "https://animalkingdoms.co.nz/cdn/shop/files/P8908_699-86324_01.jpg?v=1684553017"],
+  ["lego-star-wars", "LEGO Star Wars TIE Interceptor 75382 UCS", "LEGO", "Figurines", 229, 8, "https://www.lego.com/cdn/cs/set/assets/bltc4bbe82059a1ae71/75382_boxprod_v39.png"],
+  ["lego-technic", "LEGO Technic McLaren P1 42172", "LEGO", "Figurines", 449, 4, "https://i.ebayimg.com/images/g/cS8AAOSw0bBm3OAc/s-l1600.jpg"],
 ];
 
 /** Prix plancher d'un article pour entrer dans une box. */
