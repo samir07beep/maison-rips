@@ -53,14 +53,19 @@ function officialHost(url: string, domains: string[]) {
 function resultLinks(html: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
-  // Attribute order differs between search providers; parse every anchor and inspect its class and href.
+  const add = (raw: string) => {
+    const url = decodeTarget(raw);
+    if (/^https?:\/\//i.test(url) && !seen.has(url)) { seen.add(url); out.push(url); }
+  };
+  // Bing marks the containing list item, not the anchor itself.
+  for (const block of html.matchAll(/<li\b[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>([\s\S]*?)<\/li>/gi)) {
+    const link = block[1].match(/<a\b[^>]*href=["']([^"'#]+)["']/i);
+    if (link) add(link[1]);
+  }
+  // DuckDuckGo marks the result anchor; accept either attribute order.
   for (const match of html.matchAll(/<a\b([^>]*?)href=["']([^"'#]+)["']([^>]*)>([\s\S]*?)<\/a>/gi)) {
     const attrs = match[1] + " " + match[3];
-    const href = match[2];
-    if (!/result__a|b_algo|result-link|product/i.test(attrs)) continue;
-    const url = decodeTarget(href);
-    if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
-    seen.add(url); out.push(url);
+    if (/result__a|result-link|product/i.test(attrs)) add(match[2]);
   }
   return out;
 }
