@@ -164,7 +164,7 @@ export async function runTopUp(prisma: PrismaClient) {
     const imageKeys = img(slug, url);
     const p = await prisma.product.upsert({
       where: { slug },
-      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys, stock },
+      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), ...(imageKeys !== "[]" ? { imageKeys } : {}), stock },
       create: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
