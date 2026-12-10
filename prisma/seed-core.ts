@@ -4,7 +4,7 @@ import path from "path";
 import type { PrismaClient } from "@prisma/client";
 import { FILLER } from "../lib/filler";
 import { EXTRA } from "../lib/catalogue-extra";
-import { BOXES, ITEMS, MIN_BY_BOX } from "../lib/hypedrop-clone";
+import { BOXES, ITEMS, MIN_BY_BOX, PRICE_BY_BOX_CENTS, LEGACY_BOX_SETTINGS } from "../lib/hypedrop-clone";
 import { DEFAULT_WEIGHTS, rarityFor } from "../lib/pricing";
 
 const IMG: Record<string, string[]> = {
@@ -73,30 +73,49 @@ async function ensurePacks(prisma: PrismaClient) {
   for (const b of BOXES) {
     const tierKey = b.tier.trim().toLowerCase();
     const w = DEFAULT_WEIGHTS[tierKey] ?? DEFAULT_WEIGHTS["entrée"];
-    const seedPrice = PRICE_BY_TIER[tierKey] ?? 900;
+    const seedPrice = PRICE_BY_BOX_CENTS[b.slug] ?? LEGACY_BOX_SETTINGS[b.slug]?.priceCents ?? PRICE_BY_TIER[tierKey] ?? 900;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
-      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true, priceCents: seedPrice },
-      create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
+      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: `/box-art/${b.slug}.svg`, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true, priceCents: seedPrice, priceOverrideCents: null },
+      create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: `/box-art/${b.slug}.svg`, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
     });
     ids.set(b.slug, p.id);
   }
   return ids;
 }
 
-async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: string; eur: number }[], packIds: Map<string, string>) {
+async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: string; eur: number; category: string }[], packIds: Map<string, string>) {
   for (const box of BOXES) {
     const pid = packIds.get(box.slug);
     if (!pid) continue;
     const floor = MIN_BY_BOX[box.slug] ?? 0;
-    for (const r of rows) {
-      if (r.eur < floor) continue;
+    const allowed = "categories" in box ? box.categories : undefined;
+    const eligible = rows.filter((r) => r.eur >= floor && (!allowed || allowed.includes(r.category)));
+    const eligibleIds = eligible.map((r) => r.id);
+    if (eligibleIds.length) {
+      await prisma.packItem.deleteMany({ where: { packId: pid, productId: { notIn: eligibleIds } } });
+    } else {
+      await prisma.packItem.deleteMany({ where: { packId: pid } });
+    }
+    for (const r of eligible) {
       await prisma.packItem.upsert({
         where: { packId_productId: { packId: pid, productId: r.id } },
-        update: {},
+        update: { weight: 1 },
         create: { packId: pid, productId: r.id, weight: 1 },
       });
     }
+  }
+}
+
+async function syncExistingPacks(prisma: PrismaClient) {
+  const packs = await prisma.pack.findMany({ select: { id: true, slug: true, tier: true } });
+  for (const pack of packs) {
+    const tierPrice = PRICE_BY_TIER[pack.tier.trim().toLowerCase()];
+    const priceCents = PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? tierPrice ?? 899;
+    await prisma.pack.update({
+      where: { id: pack.id },
+      data: { priceCents, priceOverrideCents: null, artKey: `/box-art/${pack.slug}.svg` },
+    });
   }
 }
 
@@ -105,20 +124,20 @@ export async function runTopUp(prisma: PrismaClient) {
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
-  const made: { slug: string; id: string; eur: number }[] = [];
+  const made: { slug: string; id: string; eur: number; category: string }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
     const imageKeys = img(slug, url);
     const p = await prisma.product.upsert({
       where: { slug },
-      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys },
+      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys, stock },
       create: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
         stock, imageKeys, brandId: brands.get(brand)!,
       },
     });
-    made.push({ slug, id: p.id, eur });
+    made.push({ slug, id: p.id, eur, category: cat });
   }
 
   const packIds = await ensurePacks(prisma);
