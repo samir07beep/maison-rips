@@ -14,13 +14,13 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   const enriched = await Promise.all(packs.map(async (pack) => {
     const odds = await packOdds(pack.id);
     return {
-      pack, category: BOXES.find((b) => b.slug === pack.slug)?.category, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
+      pack, category: BOXES.find((b) => b.slug === pack.slug && "category" in b)?.category, priceCents: odds.priceCents, evCents: odds.expectedValueCents,
       payoutChancePct: odds.payoutChancePct, jackpotRarity: odds.jackpot?.rarity ?? null,
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
   }));
 
-  const categories = [...new Set(BOXES.map((box) => box.category).filter((value): value is string => Boolean(value)))];
+  const categories = [...new Set(BOXES.map((box) => ("category" in box ? box.category : undefined)).filter((value): value is string => Boolean(value)))];
   const visible = enriched.filter((entry) => !category || BOXES.find((box) => box.slug === entry.pack.slug)?.category === category);
 
   return (
