@@ -58,7 +58,9 @@ function allRows(): Row[] {
 }
 
 function picker() {
-  return (slug: string, category: string, img: string | null) => {
+  return (slug: string, categoryOrImage: string, image?: string | null) => {
+    const category = image === undefined ? "Accessoires" : categoryOrImage;
+    const img = image === undefined ? categoryOrImage : image;
     const own = localFile(slug);
     if (img) return JSON.stringify(own ? [own, img] : [img]);
     const pool = imagePool(category);
