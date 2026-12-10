@@ -22,6 +22,7 @@ model User {
   transactions Transaction[]
   listings     Listing[]
   shipments    Shipment[]
+  payments     Payment[]
 }
 
 model Brand {
@@ -115,6 +116,20 @@ model Transaction {
   note        String
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id])
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  userId            String
+  checkoutSessionId String?  @unique
+  providerInvoiceId String?  @unique
+  providerPaymentId String?  @unique
+  amountCents       Int
+  currency          String   @default("eur")
+  status            String   @default("PENDING")
+  createdAt         DateTime @default(now())
+  paidAt            DateTime?
+  user              User     @relation(fields: [userId], references: [id])
 }
 
 model Shipment {

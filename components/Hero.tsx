@@ -65,7 +65,7 @@ export default function Hero({ shots, currency, opened, biggestCents, wins, chan
                   </div>
                   <div className="relative h-full min-h-[270px] overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-[#171321] via-transparent to-transparent" />
-                    <ProductImage srcs={main.srcs} alt={`${main.brand} ${main.name}`} brand={main.brand} className="h-full min-h-[270px] bg-transparent [&_img]:p-2 [&_img]:drop-shadow-[0_24px_24px_rgba(0,0,0,.65)] sm:[&_img]:p-5" />
+                    <ProductImage srcs={main.srcs} alt={`${main.brand} ${main.name}`} brand={main.brand} className="h-full min-h-[270px] bg-[#e9e7e2] [&_img]:p-2 [&_img]:drop-shadow-[0_24px_24px_rgba(0,0,0,.65)] sm:[&_img]:p-5" />
                   </div>
                 </div>
               </Link>

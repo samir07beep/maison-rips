@@ -1,4 +1,4 @@
-export const MIN_PRICE_CENTS = 500;
+export const MIN_PRICE_CENTS = 1000;
 export const DEFAULT_RTP = 0.4;
 
 export const DEFAULT_WEIGHTS: Record<string, Record<string, number>> = {

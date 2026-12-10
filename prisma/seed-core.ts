@@ -7,13 +7,9 @@ import { EXTRA } from "../lib/catalogue-extra";
 import { BOXES, ITEMS, MIN_BY_BOX } from "../lib/hypedrop-clone";
 import { DEFAULT_WEIGHTS, rarityFor } from "../lib/pricing";
 
-const IMG: Record<string, string[]> = {
-  acc: ["1511499767150-a48a237f0083","1572635196237-14b3f281503f","1611591437281-460bfbe1220a","1599643478518-a784e5dc4c8f"],
-  sac: ["1584917865442-de89df76afd3","1548036328-c9fa89d128fa","1594223274512-ad4803739b7c","1591561954557-26941169b49e"],
-  montre: ["1523170335258-f5ed11844a49","1524805444758-089113d48a6d","1547996160-81dfa63595aa","1587836374828-4dbafa94cf0e"],
-  basket: ["1542291026-7eec264c27ff","1600185365483-26d7a4cc7519","1595950653106-6c9ebd614d3a","1552346154-21d32810aba3"],
-  pret: ["1539533018447-63fcce2678e3","1544022613-e87ca75a784a","1608063615781-e2ef8c73d114"],
-  casquette: ["1588850561407-ed78c282e89b","1521369909029-2afed882baee"],
+const EXACT_PRODUCT_IMAGES: Record<string, string> = {
+  "montre-nautilus": "https://upload.wikimedia.org/wikipedia/commons/0/04/Patek-Philippe-Nautilus-5711-1A-010-1.jpg",
+  "ps5-slim": "https://multimedia.bbycastatic.ca/multimedia/products/500x500/194/19446/19446112.jpg",
 };
 
 const hash = (pw: string) => {
@@ -38,14 +34,12 @@ function allRows(): Row[] {
 }
 
 function picker() {
-  let cursor = 0;
-  return (slug: string, img: string | null) => {
+  return (slug: string, categoryOrImage: string | null, image?: string | null) => {
+    const img = image === undefined ? categoryOrImage : image;
     const own = localFile(slug);
-    if (img) return JSON.stringify(own ? [own, img] : [img]);
-    const pool = IMG.acc;
-    const out = [0, 1, 2].map((i) => pool[(cursor + i) % pool.length]);
-    cursor += 3;
-    return JSON.stringify(own ? [own, ...out] : out);
+    const exact = img ?? EXACT_PRODUCT_IMAGES[slug] ?? null;
+    const urls = exact ? [exact] : [];
+    return JSON.stringify(own ? [own, ...urls] : urls);
   };
 }
 
@@ -76,10 +70,10 @@ async function ensurePacks(prisma: PrismaClient) {
   for (const b of BOXES) {
     const tierKey = b.tier.trim().toLowerCase();
     const w = DEFAULT_WEIGHTS[tierKey] ?? DEFAULT_WEIGHTS["entrée"];
-    const seedPrice = PRICE_BY_TIER[tierKey] ?? 900;
+    const seedPrice = b.priceCents;
     const p = await prisma.pack.upsert({
       where: { slug: b.slug },
-      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), active: true, priceCents: seedPrice },
+      update: { name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
       create: { slug: b.slug, name: b.name, tier: b.tier, tagline: b.tagline, artKey: b.artKey, rtp: b.rtp, rarityWeights: JSON.stringify(w), priceCents: seedPrice },
     });
     ids.set(b.slug, p.id);
@@ -92,8 +86,12 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
     const pid = packIds.get(box.slug);
     if (!pid) continue;
     const floor = MIN_BY_BOX[box.slug] ?? 0;
+    const allowed = (box as typeof box & { categories?: string[] }).categories;
+    const productRows = allowed ? await prisma.product.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { id: true, category: true } }) : [];
+    const categoryById = new Map(productRows.map((p) => [p.id, p.category]));
     for (const r of rows) {
       if (r.eur < floor) continue;
+      if (allowed && !allowed.includes(categoryById.get(r.id) ?? "")) continue;
       await prisma.packItem.upsert({
         where: { packId_productId: { packId: pid, productId: r.id } },
         update: {},
@@ -105,16 +103,25 @@ async function ensureMembership(prisma: PrismaClient, rows: { slug: string; id: 
 
 /** Ajoute le catalogue complet sans toucher aux comptes ni aux commandes. */
 export async function runTopUp(prisma: PrismaClient) {
+  // Disable the legacy demo login without deleting any account history.
+  const legacyDemo = await prisma.user.findUnique({ where: { email: "client@maison-rips.fr" }, select: { id: true } });
+  if (legacyDemo) {
+    await prisma.transaction.deleteMany({ where: { userId: legacyDemo.id, note: "Crédit de bienvenue" } });
+    await prisma.user.update({
+      where: { id: legacyDemo.id },
+      data: { suspended: true, balanceCents: 0, passwordHash: hash(crypto.randomBytes(48).toString("hex")) },
+    });
+  }
   const rows = allRows();
   const brands = await ensureBrands(prisma, rows);
   const img = picker();
   const made: { slug: string; id: string; eur: number }[] = [];
 
   for (const [slug, name, brand, cat, eur, stock, url] of rows) {
-    const imageKeys = img(slug, url);
+    const imageKeys = img(slug, cat, url);
     const p = await prisma.product.upsert({
       where: { slug },
-      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur) },
+      update: { name, category: cat, priceCents: Math.max(1, Math.round(eur * 100)), rarity: rarityFor(eur), imageKeys },
       create: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
@@ -131,6 +138,11 @@ export async function runTopUp(prisma: PrismaClient) {
 
 /** Reconstruction complète : efface tout et recrée. */
 export async function runSeed(prisma: PrismaClient) {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error("Set ADMIN_EMAIL and a unique ADMIN_PASSWORD (12+ characters) before running the destructive full seed.");
+  }
   await prisma.shipment.deleteMany();
   await prisma.listing.deleteMany();
   await prisma.item.deleteMany();
@@ -140,17 +152,11 @@ export async function runSeed(prisma: PrismaClient) {
   await prisma.product.deleteMany();
   await prisma.brand.deleteMany();
   await prisma.transaction.deleteMany();
+  await prisma.payment.deleteMany();
   await prisma.user.deleteMany();
 
   const admin = await prisma.user.create({
-    data: { email: "admin@maison-rips.fr", name: "Bureau", passwordHash: hash("maison-rips"), role: "ADMIN", balanceCents: 500000 },
-  });
-
-  await prisma.user.create({
-    data: {
-      email: "client@maison-rips.fr", name: "Camille Aubert", passwordHash: hash("demonstration"), balanceCents: 60000,
-      transactions: { create: { type: "CREDIT", amountCents: 60000, note: "Crédit de bienvenue" } },
-    },
+    data: { email: adminEmail, name: process.env.ADMIN_NAME?.trim() || "Administrateur", passwordHash: hash(adminPassword), role: "ADMIN", balanceCents: 0 },
   });
 
   const rows = allRows();
@@ -163,7 +169,7 @@ export async function runSeed(prisma: PrismaClient) {
       data: {
         slug, name, category: cat, condition: "Neuf", rarity: rarityFor(eur),
         priceCents: Math.max(1, Math.round(eur * 100)), costCents: Math.max(1, Math.round(eur * 62)),
-        stock, imageKeys: img(slug, url), brandId: brands.get(brand)!,
+        stock, imageKeys: img(slug, cat, url), brandId: brands.get(brand)!,
       },
     });
     made.push({ slug, id: p.id, eur });

@@ -39,8 +39,7 @@ export async function registerAction(formData: FormData) {
 
   const user = await prisma.user.create({
     data: {
-      name, email, passwordHash: hashPassword(password), balanceCents: 60000,
-      transactions: { create: { type: "CREDIT", amountCents: 60000, note: "Crédit de bienvenue" } },
+      name, email, passwordHash: hashPassword(password), balanceCents: 0,
     },
   });
   await createSession(user.id);
@@ -200,17 +199,55 @@ export async function itemAction(formData: FormData) {
   redirect("/collection");
 }
 
-export async function depositAction(formData: FormData) {
+export async function createCryptoInvoiceAction(formData: FormData) {
   const user = await requireUser();
-  const amount = Math.round(Number(formData.get("amount")) * 100);
-  if (!amount || amount < 1000) redirect("/portefeuille?erreur=montant");
+  const amountCents = Math.round(Number(formData.get("amount")) * 100);
+  if (!Number.isSafeInteger(amountCents) || amountCents < 1000 || amountCents > 500000) {
+    redirect("/portefeuille?erreur=montant");
+  }
+  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
+  if (!apiKey || !ipnSecret) redirect("/portefeuille?erreur=paiement_indisponible");
 
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { balanceCents: { increment: amount } } }),
-    prisma.transaction.create({ data: { userId: user.id, type: "CREDIT", amountCents: amount, note: "Recharge — carte" } }),
-  ]);
-  revalidatePath("/portefeuille");
-  redirect("/portefeuille");
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  if (process.env.NODE_ENV === "production" && !appUrl.startsWith("https://")) {
+    redirect("/portefeuille?erreur=paiement_indisponible");
+  }
+
+  const payment = await prisma.payment.create({
+    data: { userId: user.id, amountCents, currency: "eur", status: "PENDING" },
+  });
+  try {
+    const response = await fetch("https://api.nowpayments.io/v1/invoice", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        price_amount: (amountCents / 100).toFixed(2),
+        price_currency: "eur",
+        order_id: payment.id,
+        order_description: "Recharge portefeuille Maison Rips",
+        ipn_callback_url: `${appUrl}/api/nowpayments/webhook`,
+        success_url: `${appUrl}/portefeuille?paiement=retour`,
+        cancel_url: `${appUrl}/portefeuille?paiement=annule`,
+      }),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("NOWPayments invoice creation failed.");
+    const invoice = await response.json() as { id?: number | string; invoice_url?: string };
+    if (!invoice.id || !invoice.invoice_url || !invoice.invoice_url.startsWith("https://")) {
+      throw new Error("NOWPayments returned an invalid invoice.");
+    }
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: { providerInvoiceId: String(invoice.id) },
+    });
+    redirect(invoice.invoice_url);
+  } catch (error) {
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+    await prisma.payment.delete({ where: { id: payment.id } }).catch(() => undefined);
+    redirect("/portefeuille?erreur=paiement_indisponible");
+  }
 }
 
 export async function buyListingAction(formData: FormData) {
@@ -266,7 +303,7 @@ export async function seedAction(formData: FormData) {
   const [packs, products] = await Promise.all([prisma.pack.count(), prisma.product.count()]);
   if (!force && (packs > 0 || products > 0)) redirect(`/admin?seed=skip&p=${products}&k=${packs}`);
   const r = await runSeed(prisma);
-  const admin = await prisma.user.findUnique({ where: { email: "admin@maison-rips.fr" } });
+  const admin = await prisma.user.findFirst({ where: { role: "ADMIN" } });
   if (admin) await createSession(admin.id);
   revalidatePath("/", "layout");
   redirect(`/admin?seed=ok&p=${r.products}&k=${r.packs}`);
@@ -443,6 +480,7 @@ export async function deleteUserAction(formData: FormData) {
     prisma.item.deleteMany({ where: { userId: id } }),
     prisma.order.deleteMany({ where: { userId: id } }),
     prisma.transaction.deleteMany({ where: { userId: id } }),
+    prisma.payment.deleteMany({ where: { userId: id } }),
     prisma.user.delete({ where: { id } }),
   ]);
   revalidatePath("/admin/utilisateurs");
@@ -474,9 +512,10 @@ export async function setPriceOverrideAction(formData: FormData) {
   const id = String(formData.get("packId"));
   const raw = String(formData.get("price") || "").trim();
   const cents = raw === "" ? null : Math.round(Number(raw) * 100);
+  if (raw !== "" && (cents === null || !Number.isFinite(cents) || cents < 1000)) redirect("/admin?erreur=prix_minimum");
   await prisma.pack.update({
     where: { id },
-    data: { priceOverrideCents: cents && cents > 0 ? cents : null },
+    data: { priceOverrideCents: cents },
   });
   revalidatePath("/admin");
   revalidatePath("/paquets");

@@ -11,7 +11,7 @@ import { candidates } from "@/lib/images";
 export default async function Home() {
   const currency = await getCurrency();
   const [packs, featured, recent, openedCount, topWin, winFeed] = await Promise.all([
-    prisma.pack.findMany({ where: { active: true }, take: 6 }),
+    prisma.pack.findMany({ where: { active: true }, take: 9, orderBy: { priceCents: "asc" } }),
     prisma.product.findMany({ orderBy: { priceCents: "desc" }, take: 4, include: { brand: true } }),
     prisma.item.findMany({ orderBy: { createdAt: "desc" }, take: 6, include: { product: { include: { brand: true } }, user: true } }),
     prisma.item.count(),

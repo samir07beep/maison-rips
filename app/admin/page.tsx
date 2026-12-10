@@ -11,8 +11,8 @@ import { adjustBalanceAction, clearPriceOverrideAction, dispatchAction, recomput
 export const metadata = { title: "Console" };
 export const maxDuration = 60;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ seed?: string; p?: string; k?: string }> }) {
-  const { seed, p: sp, k: sk } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ seed?: string; p?: string; k?: string; erreur?: string }> }) {
+  const { seed, p: sp, k: sk, erreur } = await searchParams;
   const user = await currentUser();
   if (!user) redirect("/connexion");
   if (user.role !== "ADMIN") {
@@ -21,7 +21,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <span className="pill pill-gold">Personnel</span>
         <h1 className="h-display mt-3 text-2xl">Accès refusé</h1>
         <p className="mt-2 text-[12px] text-white/40">
-          Connectez-vous avec le compte administrateur :<br />admin@maison-rips.fr / maison-rips
+          Accès réservé au compte administrateur configuré par l’exploitant.
         </p>
         <Link href="/connexion" className="btn mt-4">Changer de compte</Link>
       </section>
@@ -48,7 +48,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <span className="pill pill-gold">Exploitation</span>
       <h1 className="h-display mt-3 text-2xl">Console</h1>
 
-      {seed === "ok" && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">Catalogue régénéré : {sk} paquets, {sp} pièces.</p>}
+      {erreur === "prix_minimum" && <p className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px]">Le prix minimum autorisé est de 10 €.</p>}
+      {seed === "ok" && <p className="mt-3 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[11px]">Catalogue synchronisé : {sk} boxes, {sp} produits.</p>}
       {seed === "skip" && <p className="mt-3 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-[11px]">Catalogue déjà présent. Utilise « Régénérer » pour écraser.</p>}
 
       <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
@@ -56,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         
         <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <form action={seedCatalogueAction}><button className="btn btn-sm">Charger le catalogue complet</button></form>
+          <form action={topUpCatalogueAction}><button className="btn btn-sm">Synchroniser les nouvelles boxes et images</button></form>
           <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter les pièces manquantes</button></form>
           <form action={recomputeRarityAction}><button className="btn btn-sm btn-ghost">Recalculer les raretés</button></form>
           <form action={seedAction}><input type="hidden" name="force" value="1" /><button className="btn btn-sm btn-ghost">Régénérer (écrase tout)</button></form>
@@ -114,7 +115,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <input type="hidden" name="packId" value={p.id} />
                 <label className="block">
                   <span className="label">Prix forcé € (vide = auto)</span>
-                  <input name="price" type="number" step="0.01" min="1" defaultValue={odds.forced ? (odds.priceCents / 100).toFixed(2) : ""} placeholder="auto" className="mt-1 w-24 px-2 py-1" />
+                  <input name="price" type="number" step="0.01" min="10" defaultValue={odds.forced ? (odds.priceCents / 100).toFixed(2) : ""} placeholder="auto" className="mt-1 w-24 px-2 py-1" />
                 </label>
                 <button className="btn btn-sm">Fixer</button>
                 <button formAction={clearPriceOverrideAction} className="pill">Effacer le prix forcé</button>

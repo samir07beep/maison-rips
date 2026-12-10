@@ -10,9 +10,11 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "npm install && prisma db push && npm run db:seed",
+    "setup": "npm install && prisma db push && npm run db:topup && npm run admin:create",
     "db:seed:if-empty": "tsx prisma/seed-if-empty.ts",
-    "images:fetch": "node scripts/fetch-product-images.mjs"
+    "db:topup": "tsx prisma/top-up.ts",
+    "images:fetch": "node scripts/fetch-product-images.mjs",
+    "admin:create": "tsx prisma/create-admin.ts"
   },
   "dependencies": {
     "@prisma/client": "6.2.1",
@@ -21,8 +23,7 @@
     "next": "15.1.9",
     "react": "19.0.1",
     "react-dom": "19.0.1",
-    "server-only": "0.0.1",
-    "stripe": "17.5.0"
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "22.10.7",
