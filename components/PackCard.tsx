@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatPrice, type Currency } from "@/lib/format";
-import { unsplash } from "@/lib/images";
+import { boxArt } from "@/lib/boxart";
 import { RARITY_CLASS, RARITY_LABEL } from "@/lib/pricing";
 
 type Props = {
@@ -14,12 +14,6 @@ type Props = {
   currency: Currency;
 };
 
-const ART: Record<string, string> = {
-  sac: "1584917865442-de89df76afd3",
-  montre: "1523170335258-f5ed11844a49",
-  acc: "1511499767150-a48a237f0083",
-  pret: "1539533018447-63fcce2678e3",
-};
 
 export default function PackCard({ pack, priceCents, evCents, payoutChancePct, jackpotRarity, jackpotCents, live, currency }: Props) {
   const multiple = priceCents > 0 ? jackpotCents / priceCents : 0;
@@ -28,7 +22,7 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
     <article className="group relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-b from-white/[.07] to-black/50 transition duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_40px_70px_-40px_#000]">
       <Link href={`/paquets/${pack.slug}`} className="relative block overflow-hidden">
         <div className="relative grid aspect-[1/.9] place-items-center">
-          <img src={unsplash(ART[pack.artKey] ?? ART.acc)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50 saturate-75 transition duration-1000 group-hover:scale-110 group-hover:opacity-65" />
+          <img src={boxArt(pack.artKey)} alt="" className="absolute inset-0 h-full w-full object-contain p-6 opacity-90 transition duration-1000 group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/60 to-black/95" />
 
           <span className="absolute left-3 top-3 pill pill-gold">{pack.tier}</span>

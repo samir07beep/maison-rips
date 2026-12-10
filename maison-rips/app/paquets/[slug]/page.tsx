@@ -6,13 +6,9 @@ import { formatPrice } from "@/lib/format";
 import { packOdds } from "@/lib/allocation";
 import { currentUser } from "@/lib/auth";
 import { buyPackAction } from "@/app/actions";
-import { unsplash } from "@/lib/images";
+import { boxArt } from "@/lib/boxart";
 import { RARITY_CLASS, RARITY_LABEL, RARITY_ORDER } from "@/lib/pricing";
 
-const ART: Record<string, string> = {
-  sac: "1584917865442-de89df76afd3", montre: "1523170335258-f5ed11844a49",
-  acc: "1511499767150-a48a237f0083", pret: "1539533018447-63fcce2678e3",
-};
 
 export default async function PackDetail({ params, searchParams }: {
   params: Promise<{ slug: string }>;
@@ -41,7 +37,7 @@ export default async function PackDetail({ params, searchParams }: {
         <Link href="/paquets" className="label hover:text-gold">← Toutes les mystery box</Link>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] border border-white/10">
-            <img src={unsplash(ART[pack.artKey] ?? ART.acc)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+            <img src={boxArt(pack.artKey, 900)} alt="" className="absolute inset-0 h-full w-full object-contain p-10 opacity-95" />
             <span className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/95" />
             <span className="relative z-10 text-center">
               <span className="block text-[22px] font-extrabold uppercase tracking-[.06em]">{pack.name}</span>
