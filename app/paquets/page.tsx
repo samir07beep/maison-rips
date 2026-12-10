@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrency } from "@/lib/currency";
 import { packOdds } from "@/lib/allocation";
@@ -6,7 +7,8 @@ import { BOXES } from "@/lib/hypedrop-clone";
 
 export const metadata = { title: "Les paquets" };
 
-export default async function PacksPage() {
+export default async function PacksPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category } = await searchParams;
   const currency = await getCurrency();
   const packs = await prisma.pack.findMany({ where: { active: true } });
   const enriched = await Promise.all(packs.map(async (pack) => {
@@ -17,6 +19,9 @@ export default async function PacksPage() {
       jackpotCents: odds.jackpot?.priceCents ?? 0, live: odds.liveOutcomes,
     };
   }));
+
+  const categories = [...new Set(BOXES.map((box) => box.category).filter((value): value is string => Boolean(value)))];
+  const visible = enriched.filter((entry) => !category || BOXES.find((box) => box.slug === entry.pack.slug)?.category === category);
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14">
@@ -30,10 +35,14 @@ export default async function PacksPage() {
       </div>
       <div className="mb-5 mt-9 flex items-end justify-between border-b border-white/10 pb-4">
         <div><p className="label-gold">Toutes les collections</p><h2 className="mt-1 text-2xl font-black text-white">Mystery boxes <span className="text-violet-300">disponibles</span></h2></div>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-white/35">{packs.length} résultats</span>
+        <span className="text-[9px] font-bold uppercase tracking-wider text-white/35">{visible.length} résultats</span>
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Link href="/paquets" className={`rounded-full border px-3 py-2 text-[9px] font-bold uppercase tracking-wider ${!category ? "border-violet-300/50 text-violet-200" : "border-white/10 text-white/50"}`}>Toutes</Link>
+        {categories.map((name) => <Link key={name} href={`/paquets?category=${encodeURIComponent(name)}`} className={`rounded-full border px-3 py-2 text-[9px] font-bold uppercase tracking-wider ${category === name ? "border-violet-300/50 text-violet-200" : "border-white/10 text-white/50"}`}>{name}</Link>)}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {enriched.map((entry) => (
+        {visible.map((entry) => (
           <PackCard key={entry.pack.id} pack={entry.pack} category={entry.category} priceCents={entry.priceCents} evCents={entry.evCents}
             payoutChancePct={entry.payoutChancePct} jackpotRarity={entry.jackpotRarity}
             jackpotCents={entry.jackpotCents} live={entry.live} currency={currency} />
