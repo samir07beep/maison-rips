@@ -5,6 +5,7 @@ import { RARITY_CLASS, RARITY_LABEL } from "@/lib/pricing";
 
 type Props = {
   pack: { slug: string; name: string; tier: string; artKey: string };
+  category?: string;
   priceCents: number;
   evCents: number;
   payoutChancePct: number;
@@ -14,7 +15,7 @@ type Props = {
   currency: Currency;
 };
 
-export default function PackCard({ pack, priceCents, evCents, payoutChancePct, jackpotRarity, jackpotCents, live, currency }: Props) {
+export default function PackCard({ pack, category, priceCents, evCents, payoutChancePct, jackpotRarity, jackpotCents, live, currency }: Props) {
   const multiple = priceCents > 0 ? jackpotCents / priceCents : 0;
   return (
     <article className="group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#111118] transition duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-[0_28px_70px_-32px_rgba(124,58,237,.55)]">
@@ -37,7 +38,7 @@ export default function PackCard({ pack, priceCents, evCents, payoutChancePct, j
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[8px] font-bold uppercase tracking-[.2em] text-violet-300/70">{pack.tier} collection</p>
+            <p className="text-[8px] font-bold uppercase tracking-[.2em] text-violet-300/70">{category ?? pack.tier} · {pack.tier}</p>
             <h3 className="mt-1 truncate text-[15px] font-black text-white">{pack.name}</h3>
           </div>
           <div className="shrink-0 text-right">
