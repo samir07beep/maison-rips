@@ -1,6 +1,6 @@
 # Maison Rips
 
-Plateforme de paquets mystère — Next.js 15, TypeScript, Tailwind, Prisma et Stripe Checkout.
+Plateforme de paquets mystère — Next.js 15, TypeScript, Tailwind, Prisma et NOWPayments crypto checkout.
 
 ## Déploiement
 
@@ -19,9 +19,9 @@ npm run dev
 
 Le seed complet (`npm run db:seed`) efface les données existantes. Réservez-le à une base jetable ou neuve; utilisez `npm run db:topup` pour les mises à jour incrémentales et `npm run admin:create` pour créer/renouveler l'administrateur sans supprimer les comptes.
 
-## Paiements Stripe
+## Paiements en cryptomonnaie
 
-La recharge du portefeuille passe par Stripe Checkout. Le solde n'est crédité qu'après réception d'un webhook Stripe signé et validé. Suivez [docs/STRIPE_SETUP.md](docs/STRIPE_SETUP.md) pour les variables, le webhook et les tests en mode test. Les recharges sont facturées en EUR.
+La recharge du portefeuille passe par une facture crypto hébergée par NOWPayments. Le solde n'est crédité qu'après réception d'un IPN signé, avec statut final `finished` et vérification de la facture, du montant et de la devise. Suivez [docs/STRIPE_SETUP.md](docs/STRIPE_SETUP.md) pour la configuration. Obtenez l'approbation écrite de NOWPayments pour le modèle réel de mystery boxes avant d'activer les paiements.
 
 ## Enrichir le catalogue existant
 
