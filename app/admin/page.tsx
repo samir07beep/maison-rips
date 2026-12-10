@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="kv mt-3"><span className="kv-k">Marge brute estimée</span><span className="font-semibold">{formatPrice(revenue - buyback, currency)}</span></div>
 
       <h2 className="h-display mt-8 border-b border-white/10 pb-2 text-lg">Économie</h2>
-      <p className="mt-2 text-[10.5px] text-white/35">Le RTP fixe la marge : prix = espérance ÷ RTP. Les poids pilotent la distribution.</p>
+      <p className="mt-2 text-[10.5px] text-white/35">Les prix publics restent fixes. Les probabilités sont calibrées pour viser un retour moyen de 10 %, selon les lots disponibles.</p>
       <div className="mt-3 space-y-2">
         {packs.map((p, idx) => {
           const odds = oddsByPack[idx];
@@ -95,10 +95,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <form action={setPackEconomyAction} className="mt-2.5">
                 <input type="hidden" name="packId" value={p.id} />
                 <div className="flex flex-wrap items-end gap-2">
-                  <label className="block">
-                    <span className="label">RTP %</span>
-                    <input name="rtp" type="number" step="1" min="30" max="95" defaultValue={(p.rtp * 100).toFixed(0)} className="mt-1 w-16 px-2 py-1" />
-                  </label>
+                  <span className="pill mb-1">RTP cible 10 %</span>
                   {RARITY_ORDER.map((r) => (
                     <label key={r} className="block">
                       <span className="label">{RARITY_LABEL[r]}</span>
@@ -116,12 +113,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <form action={setPriceOverrideAction} className="mt-2 flex flex-wrap items-end gap-2 border-t border-white/10 pt-2">
                 <input type="hidden" name="packId" value={p.id} />
                 <label className="block">
-                  <span className="label">Prix forcé € (vide = auto)</span>
+                  <span className="label">Prix personnalisé € (vide = prix catalogue)</span>
                   <input name="price" type="number" step="0.01" min="1" defaultValue={odds.forced ? (odds.priceCents / 100).toFixed(2) : ""} placeholder="auto" className="mt-1 w-24 px-2 py-1" />
                 </label>
                 <button className="btn btn-sm">Fixer</button>
                 <button formAction={clearPriceOverrideAction} className="pill">Effacer le prix forcé</button>
-                <span className={`pill ${odds.forced ? "border-gold/50 text-gold2" : ""}`}>{odds.forced ? "prix manuel" : `auto ${formatPrice(odds.autoPriceCents, currency)}`}</span>
+                <span className={`pill ${odds.forced ? "border-gold/50 text-gold2" : ""}`}>{odds.forced ? "prix personnalisé" : `catalogue ${formatPrice(odds.autoPriceCents, currency)}`}</span>
               </form>
               <p className="mt-1.5 text-[10px] text-white/35">
                 Espérance {formatPrice(odds.expectedValueCents, currency)} · chance de dépasser {odds.payoutChancePct.toFixed(1)} %
