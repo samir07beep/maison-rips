@@ -70,10 +70,11 @@ export async function packOdds(packId: string) {
     : 0;
 
   const calculatedPriceCents = priceFromEv(expectedValueCents, pack?.rtp ?? 0.6);
-  const configuredPriceCents = pack ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents) : undefined;
+  const TIER_PRICE_CENTS: Record<string, number> = { "entrée": 899, "signature": 2499, "icône": 4999, "élite": 9999, "royale": 19999 };
+  const configuredPriceCents = pack ? (PRICE_BY_BOX_CENTS[pack.slug] ?? LEGACY_BOX_SETTINGS[pack.slug]?.priceCents ?? TIER_PRICE_CENTS[pack.tier.trim().toLowerCase()]) : undefined;
   const validOverride = pack?.priceOverrideCents != null && pack.priceOverrideCents > MIN_PRICE_CENTS ? pack.priceOverrideCents : null;
-  const autoPriceCents = configuredPriceCents ?? calculatedPriceCents;
-  const priceCents = validOverride ?? configuredPriceCents ?? calculatedPriceCents;
+  const autoPriceCents = configuredPriceCents ?? Math.max(599, calculatedPriceCents);
+  const priceCents = validOverride ?? autoPriceCents;
   const sorted = rows.sort((a, b) => b.priceCents - a.priceCents);
   const payoutChancePct = sorted.filter((r) => r.priceCents > priceCents).reduce((a, r) => a + r.probability, 0);
 
