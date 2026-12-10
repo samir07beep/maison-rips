@@ -108,7 +108,19 @@ async function save(url, slug) {
 let overrides = {};
 try { overrides = JSON.parse(await fs.readFile(OVERRIDE, "utf8")); } catch {}
 
-const prisma = new PrismaClient();
+function runtimeDatabaseUrl() {
+  const raw = process.env.DATABASE_POOL_URL || process.env.DATABASE_URL;
+  if (!raw || !raw.startsWith("postgres")) return raw;
+  const url = new URL(raw);
+  if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "1");
+  if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "20");
+  if (process.env.DATABASE_POOLER_PGBOUNCER === "true" && !url.searchParams.has("pgbouncer")) {
+    url.searchParams.set("pgbouncer", "true");
+  }
+  return url.toString();
+}
+
+const prisma = new PrismaClient({ datasourceUrl: runtimeDatabaseUrl() });
 const products = await prisma.product.findMany({ include: { brand: true } });
 await fs.mkdir(OUT, { recursive: true });
 
