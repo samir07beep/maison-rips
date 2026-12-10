@@ -37,7 +37,8 @@ export const PRICE_BY_BOX_CENTS: Record<string, number> = {
   "snow": 7999, "great-eggspectations": 8999,
   "sneaker-culture": 1499, "streetwear-drop": 1899, "timepieces": 6999,
   "leather-atelier": 10999, "fine-jewels": 16999, "tech-gaming": 2999,
-  "collector-club": 3999, "daily-essentials": 799, "lifestyle-edit": 2499,\n  "tech-vault": 4999, "street-culture": 1899, "tcg-collectors": 3999,
+  "collector-club": 3999, "daily-essentials": 799, "lifestyle-edit": 2499,
+  "tech-vault": 4999, "street-culture": 1899, "tcg-collectors": 3999,
 };
 
 /** Anciennes collections conservées en base : artwork et prix uniques. */
