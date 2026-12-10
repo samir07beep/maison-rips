@@ -15,7 +15,7 @@ export default function Footer() {
         </div>
         <div>
           <h5 className="label mb-2.5">Maison</h5>
-          {[["/maison", "À propos"], ["/paquets", "Collections"], ["/marche", "Marché"], ["/faq", "FAQ"]].map(([h, l]) => (
+          {[["/maison", "À propos"], ["/paquets", "Mystery box"], ["/marche", "Marché"], ["/faq", "FAQ"]].map(([h, l]) => (
             <Link key={h} href={h} className="block py-0.5 text-[11px] text-white/50 hover:text-gold">{l}</Link>
           ))}
         </div>

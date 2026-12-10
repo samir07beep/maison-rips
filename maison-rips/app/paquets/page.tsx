@@ -25,7 +25,7 @@ export default async function PacksPage() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-11">
       <span className="pill pill-gold">Les enveloppes</span>
-      <h1 className="h-display mt-3 text-3xl">Cinq paliers <span className="h-serif">scellés</span></h1>
+      <h1 className="h-display mt-3 text-3xl">Cinq mystery box <span className="h-serif">scellées</span></h1>
       <p className="mt-2 max-w-xl text-[13px] text-white/50">
         Le prix de chaque palier est calculé sur sa valeur espérée réelle, marge comprise.
         Toutes les issues, leurs raretés et leurs probabilités sont publiées.

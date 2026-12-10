@@ -136,7 +136,7 @@ export default function RevealStage(p: Props) {
             <motion.div className="mt-5 text-center" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
               <p className="label-gold">{gain ? "Au-dessus du prix" : "En dessous du prix"}</p>
               <p className="mt-1 text-[27px] font-extrabold tracking-[-.04em]">{formatPrice(p.product.priceCents, p.currency as never)}</p>
-              <p className="mt-1 text-[10.5px] text-white/30">Paquet payé {formatPrice(p.packPriceCents, p.currency as never)}</p>
+              <p className="mt-1 text-[10.5px] text-white/30">Box payée {formatPrice(p.packPriceCents, p.currency as never)}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {[["KEEP", "Conserver", ""], ["SELL", `Revendre ${formatPrice(p.buybackCents, p.currency as never)}`, "btn-ghost"], ["LIST", "Mettre en vente", "btn-ghost"], ["SHIP", "Expédier", "btn-ghost"]].map(([mode, label, cls]) => (

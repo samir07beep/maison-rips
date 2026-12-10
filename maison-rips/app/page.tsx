@@ -51,7 +51,7 @@ export default async function Home() {
         <div className="mb-5 flex items-end justify-between border-b border-white/10 pb-3">
           <div>
             <p className="text-[8px] font-bold uppercase tracking-[.24em] text-gold">01 — Enveloppes closes</p>
-            <h2 className="h-display mt-1.5 text-2xl">Paliers <span className="h-serif">en vedette</span></h2>
+            <h2 className="h-display mt-1.5 text-2xl">Mystery box <span className="h-serif">en vedette</span></h2>
           </div>
           <Link href="/paquets" className="label hover:text-gold">Voir les cinq</Link>
         </div>
@@ -116,8 +116,8 @@ export default async function Home() {
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             ["01", "Créditer le portefeuille", "Carte ou virement. Solde tenu en EUR, USD ou CAD."],
-            ["02", "Choisir un paquet", "Chaque palier publie ses issues et leurs probabilités."],
-            ["03", "Ouvrir le paquet", "Tirage côté serveur, stock décrémenté dans la même transaction."],
+            ["02", "Choisir une box", "Chaque palier publie ses issues et leurs probabilités."],
+            ["03", "Ouvrir la box", "Tirage côté serveur, stock décrémenté dans la même transaction."],
             ["04", "Conserver, revendre, mettre en vente ou expédier", "Courrier assuré, ou crédit immédiat au taux de rachat annoncé."],
           ].map(([n, t, d]) => (
             <div key={n} className="card p-5">

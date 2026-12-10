@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 const OUT = path.join(process.cwd(), "public", "products");
 const REPORT = path.join(process.cwd(), "prisma", "images.report.json");
+const OVERRIDE = path.join(process.cwd(), "prisma", "images.override.json");
 
 const DOMAIN = {
   Nike: "nike.com", Adidas: "adidas.com", "New Balance": "newbalance.com", Jordan: "nike.com",
@@ -20,6 +21,7 @@ const DOMAIN = {
   "Ralph Lauren": "ralphlauren.com",
 };
 
+const STOP = new Set(["the","and","de","la","le","les","des","du","en","avec","pour","sac","lot","mini","new","air"]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, tries = 3) {
@@ -35,6 +37,7 @@ async function get(url, tries = 3) {
 }
 
 const ddg = (h) => { const m = h.match(/[?&]uddg=([^&]+)/); return m ? decodeURIComponent(m[1]) : h; };
+const tokens = (name) => name.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
 
 async function findPdp(brand, name) {
   const domain = DOMAIN[brand];
@@ -42,20 +45,29 @@ async function findPdp(brand, name) {
   const r = await get(`https://duckduckgo.com/html/?q=${encodeURIComponent(`${brand} ${name} site:${domain}`)}`);
   if (!r) return null;
   const html = await r.text();
-  const hit = [...html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"/g)]
-    .map((m) => ddg(m[1])).filter((u) => u.includes(domain))[0];
-  return hit ?? null;
+  const tk = tokens(name);
+  const hits = [...html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"/g)]
+    .map((m) => ddg(m[1]))
+    .filter((u) => u.includes(domain))
+    .filter((u) => { const low = u.toLowerCase(); return tk.some((w) => low.includes(w)); });
+  return hits[0] ?? null;
 }
 
-async function findImage(pdp) {
+async function findImage(pdp, name) {
   const r = await get(pdp);
   if (!r) return null;
   const html = await r.text();
+  const tk = tokens(name);
+  const titleOk = tk.some((w) => html.toLowerCase().includes(w));
+  if (!titleOk) return null;
   for (const p of [/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
                    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
                    /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i]) {
     const m = html.match(p);
-    if (m) return m[1].replace(/&amp;/g, "&");
+    if (!m) continue;
+    const url = m[1].replace(/&amp;/g, "&");
+    if (/logo|sprite|placeholder|\.svg/i.test(url)) continue;
+    return url;
   }
   return null;
 }
@@ -72,6 +84,9 @@ async function save(url, slug) {
   return `/products/${slug}.${ext}`;
 }
 
+let overrides = {};
+try { overrides = JSON.parse(await fs.readFile(OVERRIDE, "utf8")); } catch {}
+
 const prisma = new PrismaClient();
 const products = await prisma.product.findMany({ include: { brand: true } });
 await prisma.$disconnect();
@@ -83,15 +98,19 @@ const have = new Set(await fs.readdir(OUT));
 
 for (const p of products) {
   if (!force && [...have].some((f) => f.startsWith(`${p.slug}.`))) { report.ok.push(p.slug); continue; }
-  const pdp = await findPdp(p.brand.name, p.name);
+
+  const pdp = overrides[p.slug] || (await findPdp(p.brand.name, p.name));
   if (!pdp) { report.failed.push({ slug: p.slug, reason: "page introuvable" }); console.log("✗", p.slug); await sleep(350); continue; }
-  const img = await findImage(pdp);
-  if (!img) { report.failed.push({ slug: p.slug, reason: "og:image absente", pdp }); console.log("✗", p.slug); await sleep(350); continue; }
+
+  const img = await findImage(pdp, p.name);
+  if (!img) { report.failed.push({ slug: p.slug, reason: "image non concordante", pdp }); console.log("✗", p.slug); await sleep(350); continue; }
+
   const saved = await save(img, p.slug);
-  if (!saved) { report.failed.push({ slug: p.slug, reason: "téléchargement refusé" }); console.log("✗", p.slug); await sleep(350); continue; }
+  if (!saved) { report.failed.push({ slug: p.slug, reason: "téléchargement refusé", img }); console.log("✗", p.slug); await sleep(350); continue; }
+
   report.ok.push(p.slug); console.log("✓", p.slug);
   await sleep(350);
 }
 
 await fs.writeFile(REPORT, JSON.stringify(report, null, 2));
-console.log(`\n${report.ok.length} ok · ${report.failed.length} échecs`);
+console.log(`\n${report.ok.length} ok · ${report.failed.length} échecs — voir prisma/images.report.json`);

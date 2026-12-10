@@ -38,7 +38,7 @@ export default async function PackDetail({ params, searchParams }: {
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 py-9">
-        <Link href="/paquets" className="label hover:text-gold">← Toutes les allocations</Link>
+        <Link href="/paquets" className="label hover:text-gold">← Toutes les mystery box</Link>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] border border-white/10">
             <img src={unsplash(ART[pack.artKey] ?? ART.acc)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />

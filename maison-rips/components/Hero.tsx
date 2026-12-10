@@ -49,7 +49,7 @@ export default function Hero({ shots, currency, opened, biggestCents, wins, chan
           </p>
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Link href="/paquets" className="btn w-full sm:w-auto">Ouvrir une enveloppe</Link>
+            <Link href="/paquets" className="btn w-full sm:w-auto">Ouvrir une mystery box</Link>
             <Link href="/fonctionnement" className="btn btn-ghost w-full sm:w-auto">Voir les cotes</Link>
           </div>
 

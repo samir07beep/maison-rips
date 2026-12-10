@@ -93,7 +93,7 @@ export async function buyPackAction(formData: FormData) {
 
   const order = await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id: user.id }, data: { balanceCents: { decrement: priceCents } } });
-    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: priceCents, note: `Paquet — ${pack.name}` } });
+    await tx.transaction.create({ data: { userId: user.id, type: "DEBIT", amountCents: priceCents, note: `Mystery box — ${pack.name}` } });
     const o = await tx.order.create({
       data: { userId: user.id, packId: pack.id, productId: product.id, priceCents: priceCents },
     });
@@ -523,4 +523,18 @@ export async function clearPriceOverrideAction(formData: FormData) {
   await prisma.pack.update({ where: { id: String(formData.get("packId")) }, data: { priceOverrideCents: null } });
   revalidatePath("/admin");
   revalidatePath("/paquets");
+}
+
+export async function recomputeRarityAction() {
+  await logAdmin("raretés recalculées", "catalogue");
+  const { rarityFor } = await import("@/lib/pricing");
+  const products = await prisma.product.findMany({ select: { id: true, priceCents: true, rarity: true } });
+  let n = 0;
+  for (const p of products) {
+    const r = rarityFor(p.priceCents / 100);
+    if (r !== p.rarity) { await prisma.product.update({ where: { id: p.id }, data: { rarity: r } }); n++; }
+  }
+  revalidatePath("/admin");
+  revalidatePath("/paquets");
+  redirect(`/admin?seed=ok&p=${n}&k=0`);
 }

@@ -6,7 +6,7 @@ import CurrencySwitch from "./CurrencySwitch";
 import { logoutAction } from "@/app/actions";
 
 const NAV = [
-  ["/", "Accueil"], ["/paquets", "Paquets"], ["/marche", "Marché"],
+  ["/", "Accueil"], ["/paquets", "Mystery box"], ["/marche", "Marché"],
   ["/collection", "Collection"], ["/portefeuille", "Portefeuille"],
   ["/compte", "Compte"], ["/fonctionnement", "Fonctionnement"],
   ["/faq", "FAQ"], ["/maison", "Maison"], ["/admin", "Admin"],
