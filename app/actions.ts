@@ -477,6 +477,7 @@ export async function deleteUserAction(formData: FormData) {
     prisma.item.deleteMany({ where: { userId: id } }),
     prisma.order.deleteMany({ where: { userId: id } }),
     prisma.transaction.deleteMany({ where: { userId: id } }),
+    prisma.payment.deleteMany({ where: { userId: id } }),
     prisma.user.delete({ where: { id } }),
   ]);
   revalidatePath("/admin/utilisateurs");
