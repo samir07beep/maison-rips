@@ -122,6 +122,8 @@ model Payment {
   id                String   @id @default(cuid())
   userId            String
   checkoutSessionId String?  @unique
+  providerInvoiceId String?  @unique
+  providerPaymentId String?  @unique
   amountCents       Int
   currency          String   @default("eur")
   status            String   @default("PENDING")
