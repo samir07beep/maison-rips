@@ -54,7 +54,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[.045] p-4">
         <p className="label-gold">Catalogue</p>
         
-        <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>\n        <p className="mt-1 text-[10px] leading-5 text-ink/35">La synchronisation restaure le stock de démonstration défini dans le catalogue pour les références importées. Vérifie la disponibilité réelle avant toute vente ou expédition.</p>
+        <p className="mt-1 text-[11px] text-ink/45">{packs.length} boxes · {products.length} pièces au catalogue.</p>
+        <p className="mt-1 text-[10px] leading-5 text-ink/35">La synchronisation restaure le stock de démonstration défini dans le catalogue pour les références importées. Vérifie la disponibilité réelle avant toute vente ou expédition.</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <form action={seedCatalogueAction}><button className="btn btn-sm">Réparer prix, images et stock catalogue</button></form>
           <form action={seedProductsOnlyAction}><button className="btn btn-sm btn-ghost">Ajouter les pièces manquantes</button></form>
